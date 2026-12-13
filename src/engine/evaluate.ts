@@ -60,7 +60,7 @@ function hrGate(site: Site): Ctx['hrGate'] {
     pass,
     bestRow: pass ? Math.max(...ok.map((f) => f.road.rowNow)) : 0,
     check: {
-      id: 'hr-gate', label: 'High-rise road access (MR33/MR50 ข้อ 5)', status: pass ? (near ? 'WARN' : 'PASS') : 'FAIL',
+      id: 'hr-gate', label: 'High-rise road access (MR33 ข้อ 2)', status: pass ? (near ? 'WARN' : 'PASS') : 'FAIL',
       value: best ? `${name}: ROW ${best.road.rowNow} m, frontage ${best.length.toFixed(1)} m${best.road.continuityConfirmed ? '' : ', continuity not confirmed'}` : 'no public road edge',
       limit: 'frontage ≥ 12 m on ROW ≥ 10 m (≥ 18 m above 30,000 m²)', source: SRC.hrGate, note,
     },

@@ -91,6 +91,18 @@ describe('storey sections: legal minimum floor-to-floor per use (MR55 ข้อ 
   });
 });
 
+describe('EIA (MoNRE 2566 annex 4, as amended 2568)', () => {
+  const eia = (bt: BuildingType, id: 'D1' | 'D2', W = 12) => evaluate(input(rect(40, 50), { 0: W }, bt), data).designs.find((d) => d.id === id)!.checks.find((k) => k.id === 'eia')!;
+  it('item 27.3: a high-rise office needs an EIA; the low-rise office (< 23 m, < 10,000 m²) does not', () => {
+    expect(eia('office', 'D2').value).toMatch(/^required/);
+    expect(eia('office', 'D1').value).toMatch(/^not required/);
+  });
+  it('item 31: a condominium of ≥ 80 units or ≥ 4,000 m² needs an EIA', () => {
+    expect(eia('condo', 'D1').value).toBe('required');
+    expect(eia('condo', 'D1').limit).toBe('≥ 80 units or ≥ 4,000 m²');
+  });
+});
+
 describe('open space by use (MR55 ข้อ 33; BMA 2544 ข้อ 52; MR33 ข้อ 6)', () => {
   const required = (bt: BuildingType, id: 'D1' | 'D2', W = 8) => {
     const ev = evaluate(input(rect(40, 50), { 0: W }, bt), data);

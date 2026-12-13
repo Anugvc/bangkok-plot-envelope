@@ -65,7 +65,7 @@ export function rulesFor(input: SiteInput, ev: EvalOutput): RuleGroup[] {
   const control: Rule[] = [
     { id: 'category', label: 'High-rise from a 23.00 m roof deck; extra-large from 10,000 m²', value: 'the low-rise design stays below both; the high-rise design must meet the high-rise rules', source: SRC.category },
     ...(hr ? [{ id: 'hr', label: 'High-rise needs ≥ 12 m frontage on a public road ≥ 10 m (≥ 18 m above 30,000 m²)', value: hr.value ?? '', status: hr.status, source: hr.source }] : []),
-    { id: 'far10', label: 'High-rise and extra-large buildings: FAR at most 10 : 1', value: farPlan > 10 ? (t.enforceFar10ForHighRise ? 'caps the plan FAR with bonus on this plot' : 'switched off: the plan bonus above 10 is allowed with a warning') : 'not binding here (plan FAR ≤ 10)', source: 'MR50 ข้อ 5' },
+    { id: 'far10', label: 'High-rise and extra-large buildings: FAR at most 10 : 1', value: farPlan > 10 ? (t.enforceFar10ForHighRise ? 'caps the plan FAR with bonus on this plot' : 'switched off: the plan bonus above 10 is allowed with a warning') : 'not binding here (plan FAR ≤ 10)', source: 'MR33 ข้อ 5 (as replaced by MR50 ข้อ 7)' },
     { id: 'plane', label: `Height ≤ 2 × distance to the far side of the road${t.corner46Mode ? ' (corner mode: wider road only)' : ''}`, value: plane.length ? plane.join('; ') : 'no public road edge marked', source: t.corner46Mode ? 'MR55 ข้อ 44, 46' : SRC.plane },
     ...site.edges.map((e): Rule => {
       const r = roadOf(e);
@@ -73,7 +73,7 @@ export function rulesFor(input: SiteInput, ev: EvalOutput): RuleGroup[] {
       return {
         id: `edge-${e.i}`, edge: e.i, label: `Setback from edge ${e.i + 1} (${what})`,
         value: `low-rise ${fmt(insetDistance(e, 'LR', t), 2)} m · high-rise ${fmt(insetDistance(e, 'HR', t), 2)} m (straight-line, every level)`,
-        source: r ? 'MR55 ข้อ 41 (road bands); BMA 2544 ข้อ 55 (2 m band); MR50 ข้อ 7 (6 m high-rise)' : e.input.type === 'waterway' ? 'MR55 ข้อ 42; Plan ข้อ 40(2) (ล.3); MR50 ข้อ 7' : 'MR55 ข้อ 50 (3 m with windows); MR50 ข้อ 7 (6 m high-rise)',
+        source: r ? 'MR55 ข้อ 41 (road bands); BMA 2544 ข้อ 55 (2 m band); MR33 ข้อ 4 (6 m high-rise)' : e.input.type === 'waterway' ? 'MR55 ข้อ 42; Plan ข้อ 40(2) (ล.3); MR33 ข้อ 4' : 'MR55 ข้อ 50 (3 m with windows); MR33 ข้อ 4 (6 m high-rise)',
       };
     }),
     ...(splays(site).length ? [{ id: 'splay', label: 'Corner splay: a triangle with 4 m legs stays clear', value: `${splays(site).length} corner${splays(site).length > 1 ? 's' : ''} on this plot`, source: 'BMA 2544 ข้อ 51¹' }] : []),

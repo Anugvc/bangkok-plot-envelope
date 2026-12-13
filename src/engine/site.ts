@@ -106,7 +106,7 @@ export function insetDistance(e: Edge, cat: Category, t: Toggles): number {
     const l3 = e.input.waterway?.listedL3 ? base : 0; // ล.3 strip (plan ข้อ 40(2)): no parking, drive, ring or overhang
     return cat === 'HR' ? Math.max(base, 6, l3 && !t.ringMayOverlapStrips ? l3 + 6 : 0) : Math.max(base, l3, 3);
   }
-  return cat === 'HR' ? 6 : 3; // MR50 ข้อ 7; MR55 ข้อ 50 with openings
+  return cat === 'HR' ? 6 : 3; // MR33 ข้อ 4 (as replaced by MR50 ข้อ 7); MR55 ข้อ 50 with openings
 }
 
 /**

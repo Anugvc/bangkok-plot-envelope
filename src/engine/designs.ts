@@ -17,19 +17,19 @@ const fmt = (v: number, d = 0) => v.toLocaleString('en-US', { maximumFractionDig
 const m2 = (v: number) => `${fmt(v)} m²`;
 
 export const SRC = {
-  far: 'Bangkok Plan 2013 ข้อ 22 (พ.5 FAR 10:1), ข้อ 57 (bonus ≤ 20%); MR50 ข้อ 5 (≤ 10:1 for high-rise/extra-large)',
-  farOther: 'Bangkok Plan 2013 (zone FAR, Gazette table); MR50 ข้อ 5',
+  far: 'Bangkok Plan 2013 ข้อ 22 (พ.5 FAR 10:1), ข้อ 57 (bonus ≤ 20%); MR33 ข้อ 5 as replaced by MR50 ข้อ 7 (≤ 10:1 for high-rise/extra-large)',
+  farOther: 'Bangkok Plan 2013 (zone FAR, Gazette table); MR33 ข้อ 5 (≤ 10:1 for high-rise/extra-large)',
   category: 'Building Control Act s.4 (high-rise: roof deck ≥ 23.00 m); MR33 ข้อ 1 (extra-large: ≥ 10,000 m²)',
   setbackLR: 'MR55 ข้อ 41 (road: 6 m from centreline if ROW < 10 m, ROW/10 if 10–20 m, 2 m if > 20 m); MR55 ข้อ 50 (3 m with openings); BMA 2544 ข้อ 55 (2 m clear band)',
-  setbackHR: 'MR50 ข้อ 7 (6.00 m from every boundary at every level, basements included; 8 m behind a ล.2 strip)',
+  setbackHR: 'MR33 ข้อ 4 as replaced by MR50 ข้อ 7 (6.00 m from every boundary at every level, basements included; 8 m behind a ล.2 strip)',
   plane: 'MR55 ข้อ 44: height ≤ 2 × horizontal distance to the far side of the road',
   openSpace: 'Bangkok Plan 2013 ข้อ 22 (OSR × floor area); MR55 ข้อ 33 (largest floor: 30% residential, 10% other); BMA 2544 ข้อ 52(1)–(2)¹ (land: 30% residential, 10% other); MR33 ข้อ 6 (high-rise: the same land shares)',
   permeable: 'Bangkok Plan 2013 ข้อ 22: at least 50% of the open space is permeable planted ground',
   parking: 'BMA 2544 ข้อ 84¹: office 1 per 60 m²; condominium 1 per unit ≥ 60 m²; large building 1 per 120 m² (the larger applies)',
   k90: 'BMA 2544 ข้อ 90¹: 15 or more spaces need an entrance on a public road ≥ 6 m wide',
-  hrGate: 'MR50 ข้อ 5 (amending MR33): frontage ≥ 12 m on a public road with ROW ≥ 10 m (≥ 18 m above 30,000 m²), continuing to a road of that width',
-  fire: 'MR50 ข้อ 6: an uncovered 6.00 m fire-access band all round; MR69 truck and ambulance bays',
-  eia: 'MoNRE notification of 20 Dec 2566: condominiums of ≥ 80 units or ≥ 4,000 m² need an EIA',
+  hrGate: 'MR33 ข้อ 2 as replaced by MR50 ข้อ 5: frontage ≥ 12 m on a public road with ROW ≥ 10 m (≥ 18 m above 30,000 m²), continuing to a road of that width',
+  fire: 'MR33 ข้อ 3 as replaced by MR50 ข้อ 6: an uncovered 6.00 m fire-access road all round; MR69 truck and ambulance bays',
+  eia: 'MoNRE EIA notification of 20 Dec 2566, annex 4, as amended by No. 2 (2568; RG 142 ตอนพิเศษ 260 ง, in force 1 Aug 2568): item 31 condominiums ≥ 80 units or ≥ 4,000 m²; item 27.3 private office buildings that are high-rise (≥ 23 m) or extra-large (≥ 10,000 m²)',
 };
 
 export interface Ctx {
@@ -88,10 +88,18 @@ function k90Check(c: Ctx, required: number): Check {
   };
 }
 
-function eiaCheck(c: Ctx, gfa: number, units: number): Check {
-  if (c.input.buildingType !== 'condo') return { id: 'eia', label: 'EIA (condominium thresholds)', status: 'NA', source: SRC.eia };
-  const need = units >= 80 || gfa >= 4000;
-  return { id: 'eia', label: 'Environmental impact assessment', status: 'INFO', value: need ? 'required' : 'not required', limit: '≥ 80 units or ≥ 4,000 m²', source: SRC.eia, note: need ? 'An EIA report must be approved before the permit.' : undefined };
+function eiaCheck(c: Ctx, gfa: number, units: number, cat: Mass['category']): Check {
+  const t = c.input.buildingType;
+  if (t === 'condo') {
+    const need = units >= 80 || gfa >= 4000;
+    return { id: 'eia', label: 'Environmental impact assessment (item 31)', status: 'INFO', value: need ? 'required' : 'not required', limit: '≥ 80 units or ≥ 4,000 m²', source: SRC.eia, note: need ? 'An EIA report must be approved before the construction permit.' : undefined };
+  }
+  // Item 27.3: a high-rise or extra-large building used as a private office (the whole building, or ≥ 10,000 m² of it).
+  const need = cat !== 'small' && cat !== 'L';
+  return {
+    id: 'eia', label: 'Environmental impact assessment (item 27.3, offices)', status: 'INFO', value: need ? `required (${cat})` : 'not required (below high-rise and extra-large)',
+    limit: 'high-rise (≥ 23 m) or extra-large (≥ 10,000 m²)', source: SRC.eia, note: need ? 'An EIA report must be approved before the construction permit.' : undefined,
+  };
 }
 
 function planeCheck(c: Ctx, top: number, cut: boolean): Check {
@@ -259,7 +267,7 @@ export function lowRiseDesign(c: Ctx, pl: Plates): Design {
       note: spaces >= r.prog.required ? undefined : 'More parking floors or a basement would be needed.',
     },
     k90Check(c, r.prog.required),
-    eiaCheck(c, r.total, r.prog.units),
+    eiaCheck(c, r.total, r.prog.units, mass.category),
   ];
   const status = checks.some((k) => k.status === 'FAIL') ? 'FAIL' : 'PASS';
   return {
@@ -290,7 +298,7 @@ function square(cx: XY, s: number, u: XY): g.G {
   return g.polygon(pts);
 }
 
-/** E4 access strip and E6 details: truck bay, ambulance bay, roof clear area (MR50 ข้อ 6, MR69, MR33 ข้อ 22). */
+/** E4 access strip and E6 details: truck bay, ambulance bay, roof clear area (MR33 ข้อ 2–3 as replaced by MR50; MR33 ข้อ 22 as amended by MR69). */
 function fireDetails(c: Ctx, podium: g.G, ring: g.G, top: g.G): Check[] {
   // Room for a 3 × 10 m uncovered truck bay beside the band: a 1.5 m-shrunk remainder at least 7 m long.
   const outside = g.difference(c.site.poly, g.union(podium, ring));
@@ -303,7 +311,7 @@ function fireDetails(c: Ctx, podium: g.G, ring: g.G, top: g.G): Check[] {
   return [
     {
       id: 'access-strip', label: '12 m access strip from the frontage to the fire band', status: 'PASS',
-      value: 'the setback band along the qualifying frontage stays unbuilt', limit: '12.00 m wide, own land, uncovered', source: 'MR50 ข้อ 2 ¶3 and ข้อ 5; OCS 101/2543',
+      value: 'the setback band along the qualifying frontage stays unbuilt', limit: '12.00 m wide, own land, uncovered', source: 'MR33 ข้อ 2 ¶3 as replaced by MR50 ข้อ 5; OCS 101/2543',
       note: 'Assumes the frontage land is owned and stays unbuilt (05 §4: user confirms).',
     },
     {
@@ -328,8 +336,8 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
   let farHR = c.farPlan;
   const farChecks: Partial<Check> = {};
   if (c.farPlan > 10) {
-    if (t.enforceFar10ForHighRise) { farHR = 10; farChecks.note = 'MR50 ข้อ 5 caps high-rise and extra-large buildings at 10:1; the plan bonus above 10 is not used (switch to allow it with a warning).'; }
-    else { farChecks.status = 'WARN'; farChecks.note = 'Plan FAR above 10:1 allowed by the switch: MR50 ข้อ 5 caps high-rise at 10:1 (precedent: Noble Wireless 11.97).'; }
+    if (t.enforceFar10ForHighRise) { farHR = 10; farChecks.note = 'MR33 ข้อ 5 caps high-rise and extra-large buildings at 10:1; the plan bonus above 10 is not used (switch to allow it with a warning).'; }
+    else { farChecks.status = 'WARN'; farChecks.note = 'Plan FAR above 10:1 allowed by the switch: MR33 ข้อ 5 caps high-rise at 10:1 (precedent: Noble Wireless 11.97).'; }
   }
   const capFar = farHR * site;
   const cap30 = c.hrGate.bestRow < 18 ? 30_000 : Infinity;
@@ -433,7 +441,7 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
 
   const capNote: Record<string, string> = {
     far: 'FAR is the binding limit.',
-    '30k': 'Above 30,000 m² the road must be ≥ 18 m wide (MR50 ข้อ 5); this design stops at 30,000 m².',
+    '30k': 'Above 30,000 m² the road must be ≥ 18 m wide (MR33 ข้อ 2); this design stops at 30,000 m².',
     use: 'The พ.5 office gate caps operating area at 10,000 m² here.',
     plane: 'The 2:1 plane and the setbacks leave no more tower floors.',
     parking: `More than ${MAX_BASEMENTS} basement levels would be needed for the parking.`,
@@ -472,7 +480,7 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
       limit: `≥ ${state.prog.required} (${state.prog.basis})`, source: SRC.parking,
     },
     k90Check(c, state.prog.required),
-    eiaCheck(c, state.total, state.prog.units),
+    eiaCheck(c, state.total, state.prog.units, mass.category),
   ];
   const status = checks.some((k) => k.status === 'FAIL') ? 'FAIL' : 'PASS';
   return {

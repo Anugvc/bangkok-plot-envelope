@@ -86,7 +86,7 @@ export function lowRiseEnvelope(pl: Plates, type: BuildingType): Envelope {
 export function highRiseEnvelope(pl: Plates, permitted: boolean, maxZ = 300): Envelope {
   if (!permitted) return { kind: 'highRise', permitted: false, plates: [], maxHeight: 0, bindingRules: [] };
   const plates: Plate[] = [];
-  const binding = new Set<string>(['6 m clear all round (MR50 ข้อ 7)']);
+  const binding = new Set<string>(['6 m clear all round (MR33 ข้อ 4)']);
   let z0 = 0;
   let maxHeight = 0;
   for (let z1 = 10.5; z0 < maxZ; z1 += 6) {
