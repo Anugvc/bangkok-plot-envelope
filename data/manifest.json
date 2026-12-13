@@ -1,0 +1,27 @@
+{
+  "built": "2026-12-13T12:06:16.127Z",
+  "bbox": [
+    100.538,
+    13.724,
+    100.572,
+    13.752
+  ],
+  "files": {
+    "zones": {
+      "features": 22,
+      "kb": 23
+    },
+    "transit": {
+      "features": 42,
+      "kb": 10
+    },
+    "roads": {
+      "features": 48,
+      "kb": 71
+    },
+    "buildings": {
+      "features": 5239,
+      "kb": 1464
+    }
+  }
+}
