@@ -28,7 +28,7 @@ Written Sun 13 Dec 2026, 14:30 IST.
 - **Assumptions:** shown with their sources.
 
 ### Designs (#3)
-- **Low-rise:** one building, roof deck ≤ 22.90 m, area < 10,000 m², so high-rise law never applies.
+- **Low-rise:** one building, roof deck < 23.00 m (21.30 m office, 21.50 m condo), area < 10,000 m², so high-rise law never applies.
 - **High-rise (tower on a podium):** only when the high-rise road gate passes. Otherwise it is shown greyed out as **Not permitted**, with the reasons and what would make it pass.
 
 ### Presets (#5)
@@ -74,9 +74,9 @@ All in พ.5 at Nana–Asok (subzones พ.5-3/พ.5-4). ROW values are BMA regis
 | 13 | Road model | Plot edge = road boundary; far side = edge + road width. Width from the BMA register, else estimated. Every width is marked "confirm with the district office". WARN within 0.5 m of the 10 / 12 / 16 / 18 / 30 m thresholds. The user confirms continuity to the junction | PROPOSED |
 | 14 | Height plane | Strict: height ≤ 2 × the distance to the far side of the nearest marked public road. Corner wider-road mode shown as a ghost (M2) | PROPOSED |
 | 15 | Setbacks | Euclidean distance zones, not edge offsets. Façades assumed to have windows (3 m from neighbours). A clear 1–2 m band all round. High-rise: 6 m all round, basements included, with a 6 m uncovered fire ring outside green strips | PROPOSED |
-| 16 | Open space | Required = the largest of: 3% × floor area (พ.5), 30% of land (residential), 10% of land (non-residential high-rise), 30% or 10% of the largest floor. At least half planted and permeable; paving and the fire ring do not count | PROPOSED |
+| 16 | Open space | Required = the largest of: 3% × floor area (พ.5); the largest floor × 30% (residential) or 10% (other) (MR55 ข้อ 33); the land × 30% (residential) or 10% (other) (BMA 2544 ข้อ 52(1)–(2)¹ for every building, MR33 ข้อ 6 for high-rise). At least half planted and permeable; paving and the fire ring do not count. *Corrected 13 Dec 2026 (plan 08 R3 D2): offices had been given the residential 30% of the largest floor, and the 10% of land applied to high-rise only* | DECIDED |
 | 17 | Parking | Office 1 per 60 m²; condo 1 per unit of ≥ 60 m²; large building 1 per 120 m²; the larger wins. 28 m² gross per space, counted in floor area. 15 or more spaces need a public road ≥ 6 m | PROPOSED |
-| 18 | Storeys and yields | Low-rise 3.30 + 7 × 2.80 = 22.90 m. High-rise 4.50 m ground + 3.00 m per storey. Condo efficiency 0.75 with average unit 35 m²; office net 0.80 | PROPOSED |
+| 18 | Storeys and yields | Typical storeys at the legal minimum floor-to-floor per use (MR55 ข้อ 22): office 3.00 m, residential 2.60 m. Ground storey 3.30 m (low-rise) or 4.50 m (high-rise), an assumption. Low-rise: office 3.30 + 6 × 3.00 = 21.30 m (7 storeys); condo 3.30 + 7 × 2.60 = 21.50 m (8 storeys). Condo efficiency 0.75 with average unit 35 m²; office net 0.80. *Corrected 13 Dec 2026 (plan 08 R3 D1, user decision D10): 2.80 m for every use was below the office minimum* | DECIDED (storeys); PROPOSED (yields) |
 | 19 | Planned road widening | The strip stays in site area but is no-build (WARN; toggle to exclude) | PROPOSED |
 | 20 | Green strips | 2 m planted strip ON by default along main roads (Sukhumvit, Ratchadaphisek, Phloen Chit, Witthayu) and OFF on sois, labelled "list not verified" (M2) | PROPOSED |
 | 21 | Plots across zones | Each part evaluated, never a PASS. Presets kept inside one subzone. WARN within 2 m of a zone edge | PROPOSED |

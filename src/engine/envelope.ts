@@ -1,18 +1,34 @@
 // Plates (06 §4.5): plate(z) = plot − static inset − ⋃ over public roads of buffer(F, z/2).
-import type { Envelope, Plate, Toggles } from './types';
+import type { BuildingType, Envelope, Plate, Toggles } from './types';
 import * as g from './geom';
 import { farLines, ringsLL, staticInset, type Category, type Site } from './site';
 
-/** Storey sections (#18, E17): low-rise 3.30 + 7 × 2.80 = 22.90 m; high-rise 4.50 + 3.00 per storey. */
+/**
+ * Storey sections (D10, decided 13 Dec 2026): typical storeys use the legal minimum floor-to-floor height of
+ * the main use, MR55 ข้อ 22 (measured floor to floor): office 3.00 m (row 2), residential rooms 2.60 m (row 1).
+ * Parking floors in the stack share the typical height. The ground storey (lobby, drop-off, car-park entry) is a
+ * design assumption, 3.30 m low-rise and 4.50 m high-rise, never below the use's own minimum.
+ */
+export const USE_MIN_H: Record<BuildingType, number> = { office: 3.0, condo: 2.6 };
 export const SECTION = {
-  LR: { h1: 3.3, h: 2.8, storeys: 8 },
-  HR: { h1: 4.5, h: 3.0 },
+  h1LR: 3.3,
+  h1HR: 4.5,
+  hrDeck: 23, // BCA s.4: high-rise from a 23.00 m roof deck
   parapet: 1.2, // to the top of the parapet above the roof deck
   core: 4.0, // roof stair housing above the deck (H_top)
 };
 
-export const storeyZ = (cat: Category, i: number): { z0: number; z1: number } => {
-  const s = cat === 'LR' ? SECTION.LR : SECTION.HR;
+export interface Section { h1: number; h: number }
+
+export const sectionOf = (type: BuildingType, cat: Category): Section => {
+  const h = USE_MIN_H[type];
+  return { h1: Math.max(cat === 'LR' ? SECTION.h1LR : SECTION.h1HR, h), h };
+};
+
+/** Low-rise: the most storeys n with h1 + (n − 1)·h < 23.00 m, so the deck stays below high-rise. */
+export const lowRiseStoreys = (s: Section): number => 1 + Math.floor((SECTION.hrDeck - s.h1 - 1e-6) / s.h);
+
+export const storeyZ = (s: Section, i: number): { z0: number; z1: number } => {
   const z0 = i === 0 ? 0 : s.h1 + (i - 1) * s.h;
   return { z0, z1: i === 0 ? s.h1 : z0 + s.h };
 };
@@ -47,14 +63,16 @@ export function makePlates(site: Site, cat: Category, t: Toggles): Plates {
 
 const MIN_PLATE = 20; // m²: below this a storey is not buildable
 
-/** Low-rise envelope: storeys up to the 22.90 m deck, each plate taken at its storey top. */
-export function lowRiseEnvelope(pl: Plates): Envelope {
+/** Low-rise envelope: storeys up to a deck below 23 m, each plate taken at its storey top. */
+export function lowRiseEnvelope(pl: Plates, type: BuildingType): Envelope {
+  const sec = sectionOf(type, 'LR');
+  const n = lowRiseStoreys(sec);
   const plates: Plate[] = [];
   const binding = new Set<string>(['setbacks (MR55 ข้อ 41, 50; BMA44 ข้อ 55)', 'deck < 23 m (BCA s.4)']);
   let top = 0;
-  for (let i = 0; i < SECTION.LR.storeys; i++) {
-    const { z0, z1 } = storeyZ('LR', i);
-    const last = i === SECTION.LR.storeys - 1;
+  for (let i = 0; i < n; i++) {
+    const { z0, z1 } = storeyZ(sec, i);
+    const last = i === n - 1;
     const p = pl.at(last ? z1 + SECTION.parapet : z1);
     if (g.area(p) < MIN_PLATE) break;
     if (g.area(p) < g.area(pl.base) - 0.5) binding.add('2:1 height plane (MR55 ข้อ 44)');

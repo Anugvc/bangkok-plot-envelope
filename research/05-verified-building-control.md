@@ -182,7 +182,7 @@ FAIL means every building must have H_deck < 23.00 and A < 10,000. WARN if total
 - OS_prov = A_site minus the projection of all coverings above 1.20 m. The ring, bays, open parking, pools and qualifying skybridges count as open.
 - OS_req = max of:
   - 0.30·A_site (0.10 if non-residential HR/XL);
-  - 0.30·largest floor;
+  - 0.30·largest floor; **correction 13 Dec 2026 (plan 08 R3 D2):** 0.30 only for residential buildings, 0.10 for others (MR55 ข้อ 33(1)–(2) "10 ใน 100 ส่วน ของพื้นที่ชั้นใดชั้นหนึ่งที่มากที่สุด"); and BMA44 ข้อ 52(2)¹ sets 0.10·A_site for every non-residential building, not only HR/XL;
   - OSR·ΣA.
 - Permeable planted area ≥ 0.5·OS_req. The ring, paving and planting over slabs do not count (toggles).
 [MR33 ข้อ 6; BMA44 52(1)¹; MR55 ข้อ 33; PLAN]
@@ -211,7 +211,7 @@ FAIL means every building must have H_deck < 23.00 and A < 10,000. WARN if total
 - Minimums: unit 20 m²; bedroom 8 m² with sides ≥ 2.50; corridor 1.50.
 - Floor-to-floor ≥ 2.60 residential, 3.00 office, 3.50 shop.
 - Storeys: n = 1 + ⌊(H_deck − h1)/h_typ + 1e-9⌋.
-- Presets: low-rise 3.30 + 7 × 2.80 = 22.90; HR 4.50 + 3.00 per storey.
+- Presets: low-rise 3.30 + 7 × 2.80 = 22.90; HR 4.50 + 3.00 per storey. **Correction 13 Dec 2026 (plan 08 R3 D1, decision D10):** 2.80 m is below the office minimum; typical storeys now use the minimum per use (office 3.00, residential 2.60), so office low-rise is 3.30 + 6 × 3.00 = 21.30 (7 storeys) and condo 3.30 + 7 × 2.60 = 21.50 (8 storeys).
 [EIA66; MR55 ข้อ 19–22]
 
 **E18 Overlays and composition.**

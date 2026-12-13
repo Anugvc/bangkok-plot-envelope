@@ -78,7 +78,7 @@ export function rulesFor(input: SiteInput, ev: EvalOutput): RuleGroup[] {
     }),
     ...(splays(site).length ? [{ id: 'splay', label: 'Corner splay: a triangle with 4 m legs stays clear', value: `${splays(site).length} corner${splays(site).length > 1 ? 's' : ''} on this plot`, source: 'BMA 2544 ข้อ 51¹' }] : []),
     { id: 'fire', label: 'High-rise: an uncovered 6 m fire-access band all round, plus truck and ambulance bays', value: 'kept outside planted strips unless the switch allows it', source: SRC.fire },
-    { id: 'open-min', label: 'Open space also ≥ 30% of the largest floor; high-rise ≥ 10% of the land (30% if residential)', value: `high-rise: at least ${fmt((office ? 0.1 : 0.3) * area)} m² open`, source: SRC.openSpace },
+    { id: 'open-min', label: office ? 'Open space also ≥ 10% of the largest floor and ≥ 10% of the land (non-residential)' : 'Open space also ≥ 30% of the largest floor and ≥ 30% of the land (residential)', value: `at least ${fmt((office ? 0.1 : 0.3) * area)} m² of open land, whatever the design`, source: SRC.openSpace },
     { id: 'parking', label: office ? 'Parking: 1 space per 60 m² of office (1 per 120 m² for large buildings, whichever is more)' : 'Parking: 1 space per unit of 60 m² or more; large buildings 1 per 120 m²', value: '28 m² of floor area per space, counted in FAR', source: SRC.parking },
     { id: 'k90', label: '15 or more spaces: car-park entrance on a public road ≥ 6 m', value: widest ? `widest public road here: ${fmt(widest, 1)} m` : 'no public road edge', status: widest >= 6 ? 'PASS' : 'FAIL', source: SRC.k90 },
   ];

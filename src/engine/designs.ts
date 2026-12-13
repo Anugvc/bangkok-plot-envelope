@@ -3,7 +3,7 @@ import type { BuildingType, Check, Design, Floor, Mass, SiteInput, Use, ZoneInfo
 import * as g from './geom';
 import { type XY } from './crs';
 import { farLines, frontages, insetDistance, ringsLL, roadOf, type Site } from './site';
-import { SECTION, storeyZ, type Plates } from './envelope';
+import { SECTION, lowRiseStoreys, sectionOf, storeyZ, type Plates } from './envelope';
 import type { UseGate } from './zoning';
 
 const SPACE_GROSS = 28; // m² of floor area per parking space, aisles included (#17)
@@ -23,7 +23,7 @@ export const SRC = {
   setbackLR: 'MR55 ข้อ 41 (road: 6 m from centreline if ROW < 10 m, ROW/10 if 10–20 m, 2 m if > 20 m); MR55 ข้อ 50 (3 m with openings); BMA 2544 ข้อ 55 (2 m clear band)',
   setbackHR: 'MR50 ข้อ 7 (6.00 m from every boundary at every level, basements included; 8 m behind a ล.2 strip)',
   plane: 'MR55 ข้อ 44: height ≤ 2 × horizontal distance to the far side of the road',
-  openSpace: 'Bangkok Plan 2013 ข้อ 22 (OSR × floor area); MR33 ข้อ 6 (30% residential / 10% other high-rise); MR55 ข้อ 33 (30% of the largest floor); BMA 2544 ข้อ 52(1)¹ (30% residential)',
+  openSpace: 'Bangkok Plan 2013 ข้อ 22 (OSR × floor area); MR55 ข้อ 33 (largest floor: 30% residential, 10% other); BMA 2544 ข้อ 52(1)–(2)¹ (land: 30% residential, 10% other); MR33 ข้อ 6 (high-rise: the same land shares)',
   permeable: 'Bangkok Plan 2013 ข้อ 22: at least 50% of the open space is permeable planted ground',
   parking: 'BMA 2544 ข้อ 84¹: office 1 per 60 m²; condominium 1 per unit ≥ 60 m²; large building 1 per 120 m² (the larger applies)',
   k90: 'BMA 2544 ข้อ 90¹: 15 or more spaces need an entrance on a public road ≥ 6 m wide',
@@ -47,13 +47,21 @@ const isRes = (t: BuildingType) => t === 'condo';
 /** R7: half the required open space is permeable; the strict switch uses the open space provided. */
 const permeableReq = (c: Ctx, osReq: number, openSpace: number) => 0.5 * (c.input.toggles.permeableBasisProvided ? Math.max(osReq, openSpace) : osReq);
 
+/**
+ * Required open space: the largest of every rule that applies at once (E0).
+ * - Plan OSR × floor area (zone clause; ข้อ 4).
+ * - MR55 ข้อ 33: 30% of the largest floor for residential buildings (1), 10% for other buildings (2).
+ * - BMA 2544 ข้อ 52(1)–(2)¹ (every building) and MR33 ข้อ 6 (high-rise/extra-large): 30% of the land for
+ *   residential buildings, 10% for other buildings. The percentages are the same in both.
+ */
 function osRequired(c: Ctx, gfa: number, largest: number, hrxl: boolean) {
+  const res = isRes(c.input.buildingType);
+  const kind = res ? 'residential' : 'non-residential';
   const parts: [string, number][] = [
     [`OSR ${c.zone.osr}% × floor area`, (c.zone.osr / 100) * gfa],
-    ['30% of the largest floor', 0.3 * largest],
+    [`${res ? 30 : 10}% of the largest floor (${kind})`, (res ? 0.3 : 0.1) * largest],
+    [`${res ? 30 : 10}% of the land (${kind}${hrxl ? ', high-rise' : ''})`, (res ? 0.3 : 0.1) * c.site.area],
   ];
-  if (isRes(c.input.buildingType)) parts.push(['30% of the land (residential)', 0.3 * c.site.area]);
-  if (hrxl && !isRes(c.input.buildingType)) parts.push(['10% of the land (high-rise, non-residential)', 0.1 * c.site.area]);
   parts.sort((a, b) => b[1] - a[1]);
   return { req: parts[0][1], basis: parts[0][0] };
 }
@@ -141,15 +149,17 @@ export function lowRiseDesign(c: Ctx, pl: Plates): Design {
   const capFar = c.farPlan * site;
   const cap = Math.min(capFar, 9_999); // stays below extra-large, so high-rise law never applies
   // Plates per storey (top storey at the parapet); the roof core must fit at H_top.
+  const sec = sectionOf(c.input.buildingType, 'LR');
+  const nMax = lowRiseStoreys(sec);
   const plates: g.G[] = [];
-  for (let i = 0; i < SECTION.LR.storeys; i++) {
-    const { z1 } = storeyZ('LR', i);
-    const last = i === SECTION.LR.storeys - 1;
+  for (let i = 0; i < nMax; i++) {
+    const { z1 } = storeyZ(sec, i);
+    const last = i === nMax - 1;
     const p = pl.at(last ? z1 + SECTION.parapet : z1);
     if (g.area(p) < 20) break;
     plates.push(p);
   }
-  while (plates.length && g.area(pl.at(storeyZ('LR', plates.length - 1).z1 + SECTION.core)) < 16) plates.pop();
+  while (plates.length && g.area(pl.at(storeyZ(sec, plates.length - 1).z1 + SECTION.core)) < 16) plates.pop();
   const n = plates.length;
   if (!n) return blocked('D1', 'Low-rise', [{ id: 'fit', label: 'Buildable area', status: 'FAIL', value: 'no storey fits inside the setbacks', source: SRC.setbackLR, note: 'A larger or wider plot, or a wider road, would leave room for a building.' }]);
 
@@ -173,7 +183,7 @@ export function lowRiseDesign(c: Ctx, pl: Plates): Design {
       const prog = parkingFor(c, 0, 0, false);
       return { fps, used, total: 0, counted: 0, deck: 0, large: false, k: 0, parking: 0, prog, coverage: 0, os: { req: 0, basis: '' }, openSpace: site, permeable: site, operating: 0, ok: true };
     }
-    const deck = storeyZ('LR', deckIdx).z1;
+    const deck = storeyZ(sec, deckIdx).z1;
     const large = total > 2000 || (deck >= 15 && total > 1000);
     // Parking floors from L2 upward, as few as cover the requirement.
     let best: { k: number; parking: number; prog: Programme } | null = null;
@@ -209,7 +219,7 @@ export function lowRiseDesign(c: Ctx, pl: Plates): Design {
   }
 
   const floors: Floor[] = r.used.map((_, i) => {
-    const { z0, z1 } = storeyZ('LR', i);
+    const { z0, z1 } = storeyZ(sec, i);
     const use: Use = i === 0 ? 'lobby' : i <= r.k ? 'parking' : c.input.buildingType === 'office' ? 'office' : 'residential';
     return mkFloor(i + 1, z0, z1, use, r.fps[i]);
   });
@@ -326,7 +336,8 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
   const cap = Math.min(capFar, cap30);
 
   // Podium (L1 lobby 4.50 m, L2–L3 parking) inside the 6 m inset; shrink it for open space.
-  const podTop = storeyZ('HR', 2).z1;
+  const sec = sectionOf(c.input.buildingType, 'HR');
+  const podTop = storeyZ(sec, 2).z1;
   const podPlate = pl.at(podTop);
   if (g.area(podPlate) < 100) return { design: blocked('D2', 'High-rise', [c.hrGate.check, { id: 'fit', label: 'Buildable area inside 6 m', status: 'FAIL', value: m2(g.area(podPlate)), limit: '≥ 100 m²', source: SRC.setbackHR, note: 'The 6 m clear distance leaves too little room on this plot.' }]) };
   const hrxlOs = (gfa: number, largest: number) => osRequired(c, gfa, largest, true);
@@ -363,7 +374,7 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
   const sq = square(center, Math.sqrt(amax), mainRoad ? mainRoad.dir : [1, 0]);
   const towerBase = g.intersection(sq, podium);
 
-  const podFloors = [0, 1, 2].map((i) => ({ ...storeyZ('HR', i), area: aPod }));
+  const podFloors = [0, 1, 2].map((i) => ({ ...storeyZ(sec, i), area: aPod }));
   const basementPlate = pl.base; // 6 m inset applies below ground too (E5)
   const aB = g.area(basementPlate);
   const spacesPerB = Math.floor(aB / SPACE_GROSS);
@@ -374,7 +385,7 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
   const minTower = Math.max(150, 0.3 * amax);
   let stopReason = 'plate';
   for (let j = 3; j < 120; j++) {
-    const { z0, z1 } = storeyZ('HR', j);
+    const { z0, z1 } = storeyZ(sec, j);
     const geom = g.intersection(towerBase, pl.at(z1 + SECTION.parapet));
     const a = g.area(geom);
     if (a < minTower) { stopReason = 'plane'; break; }

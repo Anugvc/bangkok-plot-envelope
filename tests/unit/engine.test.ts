@@ -6,7 +6,7 @@ import { evaluate } from '@/engine/evaluate';
 import { DEFAULT_BONUSES, DEFAULT_TOGGLES, YIELD } from '@/engine/defaults';
 import { toLL, toXY, type XY } from '@/engine/crs';
 import { buildSite, insetDistance, splays, wideningStrip } from '@/engine/site';
-import { makePlates } from '@/engine/envelope';
+import { lowRiseStoreys, makePlates, sectionOf, storeyZ } from '@/engine/envelope';
 import { category } from '@/engine/designs';
 import { stationIndex, stationTest } from '@/engine/zoning';
 import * as g from '@/engine/geom';
@@ -43,7 +43,7 @@ describe('fixture A: 8 m soi, low-rise (05 §3)', () => {
   it('strict road inset (ข้อ 50 on road edges): 34 × 44 = 1,496 m²', () => {
     near(g.area(makePlates(site, 'LR', { ...inp.toggles, strictInsetOnRoadEdges: true }).base), 1496);
   });
-  it('2:1 plane z ≤ 2(y + 8): deck 22.90 needs y ≥ 3.45, parapet 24.10 needs y ≥ 4.05', () => {
+  it('2:1 plane z ≤ 2(y + 8): a 22.90 m level needs y ≥ 3.45, 24.10 m needs y ≥ 4.05', () => {
     const pl = makePlates(site, 'LR', inp.toggles);
     near(g.area(pl.at(22.9)), 34 * (50 - 3 - 3.45));
     near(g.area(pl.at(24.1)), 34 * (50 - 3 - 4.05));
@@ -54,8 +54,67 @@ describe('fixture A: 8 m soi, low-rise (05 §3)', () => {
     const [d1, d2] = ev.designs;
     expect(d2.status).toBe('NOT_PERMITTED');
     expect(d2.checks.find((c) => c.id === 'hr-gate')?.status).toBe('FAIL');
-    expect(d1.masses[0].deckHeight).toBeCloseTo(22.9, 6);
+    // Office storeys are 3.00 m (MR55 ข้อ 22 row 2, D10): 3.30 + 6 × 3.00 = 21.30 m, 7 storeys (05 §3 used 22.90).
+    expect(d1.masses[0].deckHeight).toBeCloseTo(21.3, 6);
+    expect(d1.masses[0].floors).toHaveLength(7);
     expect(d1.totals.gfa).toBeLessThan(10_000);
+  });
+});
+
+describe('storey sections: legal minimum floor-to-floor per use (MR55 ข้อ 22; D10)', () => {
+  it('office 3.00 m, residential 2.60 m; ground 3.30 m low-rise, 4.50 m high-rise', () => {
+    expect(sectionOf('office', 'LR')).toEqual({ h1: 3.3, h: 3.0 });
+    expect(sectionOf('condo', 'LR')).toEqual({ h1: 3.3, h: 2.6 });
+    expect(sectionOf('office', 'HR')).toEqual({ h1: 4.5, h: 3.0 });
+    expect(sectionOf('condo', 'HR')).toEqual({ h1: 4.5, h: 2.6 });
+  });
+  it('low-rise: office 7 storeys (deck 21.30 m), condominium 8 storeys (deck 21.50 m)', () => {
+    const o = sectionOf('office', 'LR');
+    const r = sectionOf('condo', 'LR');
+    expect(lowRiseStoreys(o)).toBe(7);
+    expect(storeyZ(o, 6).z1).toBeCloseTo(21.3, 9);
+    expect(lowRiseStoreys(r)).toBe(8);
+    expect(storeyZ(r, 7).z1).toBeCloseTo(21.5, 9);
+  });
+  it('a deck landing exactly on 23.00 m is high-rise, so that storey is dropped', () => {
+    expect(lowRiseStoreys({ h1: 2, h: 3 })).toBe(7); // 2 + 7 × 3 = 23.00 would be the 8th storey's deck
+    expect(lowRiseStoreys({ h1: 2.01, h: 3 })).toBe(7);
+    expect(lowRiseStoreys({ h1: 1.99, h: 3 })).toBe(8); // deck 22.99
+  });
+  it('every low-rise design keeps its deck below 23 m with storeys at least the legal minimum', () => {
+    for (const bt of ['office', 'condo'] as const) {
+      const d1 = evaluate(input(rect(40, 50), { 0: 8 }, bt), data).designs[0];
+      const min = bt === 'office' ? 3.0 : 2.6;
+      expect(d1.masses[0].deckHeight).toBeLessThan(23);
+      for (const f of d1.masses[0].floors.slice(1)) expect(f.z1 - f.z0).toBeGreaterThanOrEqual(min - 1e-9);
+    }
+  });
+});
+
+describe('open space by use (MR55 ข้อ 33; BMA 2544 ข้อ 52; MR33 ข้อ 6)', () => {
+  const required = (bt: BuildingType, id: 'D1' | 'D2', W = 8) => {
+    const ev = evaluate(input(rect(40, 50), { 0: W }, bt), data);
+    const d = ev.designs.find((x) => x.id === id)!;
+    const largest = Math.max(...d.masses[0].floors.map((f) => f.area));
+    return { d, largest, site: ev.siteArea, counted: d.totals.far * ev.siteArea };
+  };
+  it('office (non-residential): the largest of OSR × floor area, 10% of the largest floor, 10% of the land', () => {
+    const { d, largest, site, counted } = required('office', 'D1');
+    near(d.totals.openSpaceRequired, Math.max(0.03 * counted, 0.1 * largest, 0.1 * site), 0.01);
+    expect(d.totals.openSpaceRequired).toBeLessThan(0.3 * largest); // the residential 30% no longer applies
+  });
+  it('condominium (residential): at least 30% of the largest floor and 30% of the land', () => {
+    const { d, largest, site, counted } = required('condo', 'D1');
+    near(d.totals.openSpaceRequired, Math.max(0.03 * counted, 0.3 * largest, 0.3 * site), 0.01);
+    expect(d.totals.openSpaceRequired).toBeGreaterThanOrEqual(0.3 * site - 0.01);
+  });
+  it('high-rise office keeps at least 10% of the land open; a high-rise condominium 30%', () => {
+    const o = required('office', 'D2', 12);
+    const r = required('condo', 'D2', 12);
+    expect(o.d.status).not.toBe('NOT_PERMITTED');
+    expect(o.d.totals.openSpaceRequired).toBeGreaterThanOrEqual(0.1 * o.site - 0.01);
+    expect(r.d.totals.openSpaceRequired).toBeGreaterThanOrEqual(0.3 * r.site - 0.01);
+    expect(o.d.totals.openSpace).toBeGreaterThanOrEqual(o.d.totals.openSpaceRequired - 0.01);
   });
 });
 
