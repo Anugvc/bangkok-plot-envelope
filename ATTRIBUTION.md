@@ -9,6 +9,7 @@ The files in `public/data/` are derived extracts made by `scripts/build-data.mjs
 | `transit.geojson` (platforms) | Rail platform outlines | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Overpass API extract | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/) |
 | `roads.geojson` | Road centrelines with right-of-way widths | BMA road register (ROAD_BMA, ROAD_WIDTH) | [jayeshrajani/PlotPilot](https://github.com/jayeshrajani/PlotPilot) (`roads.geojson`) | No licence published |
 | `buildings.geojson` | Building footprints with storey counts (heights = storeys × an assumed storey height) | BMA building layer | [jayeshrajani/PlotPilot](https://github.com/jayeshrajani/PlotPilot) (`buildings.geojson`) | No licence published |
+| `context.geojson` | Building footprints outside the BMA coverage, made by `scripts/fetch-osm-buildings.mjs`; height from `height`, else `building:levels` × 3.2 m + 1 m, else 3 storeys (estimated) | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Overpass API | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/) |
 
 **Basemap:** [OpenFreeMap](https://openfreemap.org) tiles (no key; not bundled), © [OpenMapTiles](https://www.openmaptiles.org/), data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 

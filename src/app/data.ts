@@ -31,6 +31,14 @@ export function loadData(): Promise<AppData> {
     load('transit', transitFile),
     load('roads', roadsFile),
     load('buildings', buildingsFile),
-  ]).then(([zones, transit, roads, buildings]) => ({ zones, transit, roads, buildings }));
+    // OSM context outside the BMA coverage; optional, so a failure only loses context.
+    load('context', buildingsFile).catch((e: Error) => {
+      console.warn(e.message);
+      return { type: 'FeatureCollection', features: [] } as FeatureCollection;
+    }),
+  ]).then(([zones, transit, roads, bma, context]) => ({
+    zones, transit, roads,
+    buildings: { type: 'FeatureCollection', features: [...bma.features, ...context.features] },
+  }));
   return cache;
 }

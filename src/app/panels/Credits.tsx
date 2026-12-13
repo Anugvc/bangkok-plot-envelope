@@ -25,7 +25,7 @@ export function Credits() {
               <li><b>Zoning:</b> 2013 Bangkok Comprehensive Plan zones, BMA City Planning and Urban Development Department, via the third-party copy <A href="https://github.com/skymavan/bangkok-feasibility">skymavan/bangkok-feasibility</A>. FAR and OSR come from the Gazette text, not the layer.</li>
               <li><b>Stations:</b> BMA station points via the same copy; platform outlines © <A href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</A> (ODbL).</li>
               <li><b>Road widths:</b> BMA road register via <A href="https://github.com/jayeshrajani/PlotPilot">jayeshrajani/PlotPilot</A>. Every width is to be confirmed with the district office.</li>
-              <li><b>Buildings:</b> BMA footprints and storey counts via <A href="https://github.com/jayeshrajani/PlotPilot">jayeshrajani/PlotPilot</A>. Lighter buildings have estimated heights.</li>
+              <li><b>Buildings:</b> BMA footprints and storey counts via <A href="https://github.com/jayeshrajani/PlotPilot">jayeshrajani/PlotPilot</A>. Outside that area, buildings © OpenStreetMap contributors (ODbL). Lighter buildings have estimated heights.</li>
               <li><b>Basemap:</b> <A href="https://openfreemap.org">OpenFreeMap</A>, © OpenMapTiles, © OpenStreetMap contributors.</li>
             </ul>
           </section>

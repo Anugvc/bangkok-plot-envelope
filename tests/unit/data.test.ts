@@ -15,6 +15,7 @@ describe('shipped data (WP1)', () => {
     ['transit', transitFile],
     ['roads', roadsFile],
     ['buildings', buildingsFile],
+    ['context', buildingsFile],
   ] as const)('%s.geojson passes its schema', (name, schema) => {
     const r = schema.safeParse(read(name));
     expect(r.success, r.success ? '' : JSON.stringify(r.error.issues.slice(0, 3))).toBe(true);
