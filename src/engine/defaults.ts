@@ -6,7 +6,7 @@ export const DEFAULT_TOGGLES: Toggles = {
   countUnderConstructionStations: false, // #12: only stations in service
   excludeParkingFromFAR: false, // #9: parking counts in FAR
   excludeParkingFromOperatingArea: false, // #11: office operating area includes parking
-  strictInsetOnRoadEdges: true, // #15
+  strictInsetOnRoadEdges: false, // #15; 05 §6 #3: ข้อ 50 on neighbour edges only by default
   corner46Mode: false, // #14: corner wider-road mode is an M2 ghost
   ringMayOverlapStrips: false, // #15
   permeableBasisProvided: false, // #16

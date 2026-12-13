@@ -17,6 +17,9 @@ function Metric({ label, value, sub }: { label: string; value: string; sub?: str
   );
 }
 
+/** Level label: the engine numbers basements −1, −2, … (B1, B2, …). */
+const lvl = (n: number) => (n < 0 ? `B${-n}` : `L${n}`);
+
 interface FloorGroup { from: number; to: number; use: Use; area: number; count: number; z0: number; z1: number }
 
 /** Consecutive floors with the same use and area collapse into one row. */
@@ -47,7 +50,7 @@ function FloorTable({ d }: { d: Design }) {
       <tbody>
         {groupFloors(floors).reverse().map((g) => (
           <tr key={`${g.from}-${g.use}`} className="border-t border-neutral-100">
-            <td className="py-1">{g.from === g.to ? `L${g.from}` : `L${g.from}–L${g.to}`} <span className="text-neutral-400">({m(g.z0)}–{m(g.z1)})</span></td>
+            <td className="py-1">{g.from === g.to ? lvl(g.from) : `${lvl(g.from)}–${lvl(g.to)}`} <span className="text-neutral-400">({m(g.z0)}–{m(g.z1)})</span></td>
             <td><span className="mr-1 inline-block size-2 rounded-sm" style={{ background: USE_COLOURS[g.use] }} />{g.use}</td>
             <td className="text-right">{m2(g.area)}</td>
             <td className="text-right">{m2(g.area * g.count)}</td>

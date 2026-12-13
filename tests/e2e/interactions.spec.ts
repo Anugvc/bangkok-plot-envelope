@@ -57,13 +57,13 @@ test('a self-intersecting plot is refused and marked on the map', async ({ page 
   await open(page, 'P1');
   test.skip(await isStub(page), 'needs the real engine');
   const p1 = PRESETS.find((p) => p.id === 'P1')!;
-  // Drag vertex 1 across the opposite edge to make a bow-tie.
-  const v1 = await screenOf(page, p1.plot[1]);
-  const v3 = await screenOf(page, p1.plot[3]);
-  const v0 = await screenOf(page, p1.plot[0]);
+  // Push corner 2 (front right) across the back edge, so the front edge crosses edge 3–4.
+  const [v0, v1, v2, v3] = await Promise.all(p1.plot.map((ll) => screenOf(page, ll)));
+  const backMid = { x: (v2.x + v3.x) / 2, y: (v2.y + v3.y) / 2 };
+  const frontMid = { x: (v0.x + v1.x) / 2, y: (v0.y + v1.y) / 2 };
   await page.mouse.move(v1.x, v1.y);
   await page.mouse.down();
-  await page.mouse.move(v3.x + (v3.x - v0.x) * 0.6, v3.y + (v3.y - v0.y) * 0.6, { steps: 12 });
+  await page.mouse.move(backMid.x + (backMid.x - frontMid.x) * 0.5, backMid.y + (backMid.y - frontMid.y) * 0.5, { steps: 12 });
   await page.mouse.up();
   await expect(page.getByTestId('plot-issue')).toBeVisible();
   const marked = await page.evaluate(() => (window as unknown as { __map: { querySourceFeatures(id: string): unknown[] } }).__map.querySourceFeatures('issue').length);

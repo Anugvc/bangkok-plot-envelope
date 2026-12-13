@@ -150,10 +150,12 @@ export function renderEvaluation(map: ml.Map, ev: EvalOutput | null, design: 'D1
   const env = ev.envelopes.find((e) => e.kind === kind);
   setData(map, 'envelope', fc(env && env.permitted ? env.plates.map((p) => poly(p.rings, { kind, z0: p.z0, z1: p.z1 })) : []));
   const d = ev.designs.find((x) => x.id === design);
-  const floors = d && d.status !== 'NOT_PERMITTED' ? d.masses.flatMap((m) => m.floors) : [];
+  // Basements (z1 ≤ 0) are below ground and not drawn.
+  const floors = d && d.status !== 'NOT_PERMITTED' ? d.masses.flatMap((m) => m.floors).filter((f) => f.z1 > 0) : [];
   setData(map, 'floors', fc(floors.map((f) => poly(f.rings, { z0: f.z0, z1: Math.max(f.z0 + 0.1, f.z1 - SLAB_GAP), colour: USE_COLOURS[f.use] ?? '#9ca3af' }))));
-  setData(map, 'inset', fc(ev.overlays.insetZones.map((rings) => poly(rings, {}))));
-  setData(map, 'firering', fc(ev.overlays.fireRing ? [poly(ev.overlays.fireRing, {})] : []));
+  // Low-rise setbacks with the low-rise design; the high-rise fire band with the high-rise one.
+  setData(map, 'inset', fc(design === 'D1' ? ev.overlays.insetZones.map((rings) => poly(rings, {})) : []));
+  setData(map, 'firering', fc(design === 'D2' && ev.overlays.fireRing ? [poly(ev.overlays.fireRing, {})] : []));
   setData(map, 'station500', fc((ev.overlays.station500 ?? []).map((rings) => poly(rings, {}))));
 }
 
