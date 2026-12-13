@@ -8,6 +8,8 @@ import { TopBar } from '@/app/panels/TopBar';
 import { SitePanel } from '@/app/panels/SitePanel';
 import { DesignPanel } from '@/app/panels/DesignPanel';
 import { useMedia } from '@/app/useMedia';
+import { hasWebGL2 } from '@/app/webgl';
+import { ErrorBoundary, FullScreenMessage, NoWebGL } from '@/app/panels/Fallback';
 
 function IssueBanner() {
   const ev = useStore((s) => s.evaluation);
@@ -53,8 +55,19 @@ function MobileSheet() {
 }
 
 export default function App() {
+  return (
+    <ErrorBoundary>
+      <Main />
+    </ErrorBoundary>
+  );
+}
+
+const WEBGL2 = hasWebGL2();
+
+function Main() {
   const [data, setData] = useState<AppData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fatal, setFatal] = useState<string | null>(null);
   const ev = useStore((s) => s.evaluation);
   const wide = useMedia('(min-width: 900px)');
 
@@ -63,12 +76,14 @@ export default function App() {
   }, []);
   useEffect(() => (data ? startEvaluationLoop({ zones: data.zones, transit: data.transit }) : undefined), [data]);
 
-  if (error) return <div className="p-6 text-red-700">Could not start: {error}</div>;
+  if (!WEBGL2) return <NoWebGL />;
+  if (fatal) return <NoWebGL detail={fatal} />;
+  if (error) return <FullScreenMessage title="Could not load the map data">{error}. Check the connection and reload.</FullScreenMessage>;
   if (!data) return <div className="p-6 text-neutral-500">Loading data…</div>;
   return (
     <TooltipProvider delayDuration={200}>
       <div className="relative h-full w-full overflow-hidden">
-        <MapView data={data} />
+        <MapView data={data} onFatal={setFatal} />
         <div className="pointer-events-none absolute inset-0">
           <TopBar />
           {wide ? (
