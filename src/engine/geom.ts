@@ -92,6 +92,12 @@ export function inscribedCenter(g: G, tolerance = 0.5): XY {
   return [p.getX(), p.getY()];
 }
 
+/** Radius of the largest circle inside a polygon (0 for empty). */
+export function inscribedRadius(g: G, tolerance = 0.25): number {
+  if (!g || g.isEmpty()) return 0;
+  return MaximumInscribedCircle.getRadiusLine(g, tolerance).getLength();
+}
+
 /** Polygons of a polygonal geometry (Polygon or MultiPolygon or a collection of them). */
 export function polygonsOf(g: G): G[] {
   if (!g || g.isEmpty()) return [];

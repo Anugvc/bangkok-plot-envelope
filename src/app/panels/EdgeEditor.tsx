@@ -20,6 +20,15 @@ function retype(e: EdgeInput, type: EdgeType): Partial<EdgeInput> {
   return { type, road: undefined, waterway: undefined };
 }
 
+function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <label className="flex items-center gap-2 text-[11px] leading-tight text-neutral-600">
+      <Switch checked={checked} onCheckedChange={onChange} className="shrink-0 scale-75" aria-label={label} />
+      {label}
+    </label>
+  );
+}
+
 export function EdgeEditor() {
   const plot = useStore((s) => s.plot);
   const edges = useStore((s) => s.edges);
@@ -56,10 +65,22 @@ export function EdgeEditor() {
                 />
                 m <span className="text-[10px] text-neutral-400">{SOURCE_LABEL[e.road.source]} · confirm with the district office</span>
               </label>
-              <label className="flex items-center gap-2 text-[11px] text-neutral-600">
-                <Switch checked={e.road.continuityConfirmed} onCheckedChange={(c) => setEdge(e.i, { road: { ...e.road!, continuityConfirmed: c } })} className="scale-75" />
-                Public road, same width, continuous to a junction
+              <label className="flex items-center gap-2 text-xs text-neutral-600">
+                Planned ROW
+                <input
+                  type="number" min={0} max={100} step={0.5} value={e.road.rowPlanned ?? ''} placeholder="none"
+                  aria-label={`Edge ${e.i + 1} planned road width`}
+                  className="h-6 w-16 rounded border border-neutral-300 px-1 text-right tabular-nums"
+                  onChange={(ev) => {
+                    const v = Number(ev.target.value);
+                    setEdge(e.i, { road: { ...e.road!, rowPlanned: v > 0 ? v : undefined } });
+                  }}
+                />
+                m <span className="text-[10px] text-neutral-400">ก/ข widening (ข้อ 45)</span>
               </label>
+              <Toggle checked={e.road.isPublic} onChange={(c) => setEdge(e.i, { road: { ...e.road!, isPublic: c } })} label="Public road (off: restricted private road, treated as a neighbour)" />
+              <Toggle checked={e.road.continuityConfirmed} onChange={(c) => setEdge(e.i, { road: { ...e.road!, continuityConfirmed: c } })} label="Same width, continuous to a junction" />
+              <Toggle checked={e.road.listedL2} onChange={(c) => setEdge(e.i, { road: { ...e.road!, listedL2: c } })} label="ล.2 planted strip, 2 m (list not verified)" />
             </div>
           )}
           {e.type === 'waterway' && e.waterway && (
@@ -72,6 +93,11 @@ export function EdgeEditor() {
               />
               m
             </label>
+          )}
+          {e.type === 'waterway' && e.waterway && (
+            <div className="pl-7">
+              <Toggle checked={e.waterway.listedL3} onChange={(c) => setEdge(e.i, { waterway: { ...e.waterway!, listedL3: c } })} label="ล.3 planted strip (3 m, or 6 m on wider waterways)" />
+            </div>
           )}
         </li>
       ))}

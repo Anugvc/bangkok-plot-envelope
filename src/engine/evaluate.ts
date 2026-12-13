@@ -2,7 +2,7 @@
 import type { Bonuses, Check, EngineData, EvalOutput, PlotIssue, SiteInput } from './types';
 import { toLL } from './crs';
 import * as g from './geom';
-import { buildSite, frontages, ringsLL, roadOf, type Site } from './site';
+import { buildSite, frontages, ringsLL, roadOf, wideningOf, wideningStrip, type Site } from './site';
 import { lookupZone, stationDisplayRings, useGate } from './zoning';
 import { highRiseEnvelope, lowRiseEnvelope, makePlates } from './envelope';
 import { highRiseDesign, lowRiseDesign, notPermitted, SRC, type Ctx } from './designs';
@@ -17,15 +17,20 @@ function empty(issue: PlotIssue, t0: number): EvalOutput {
   };
 }
 
-/** Plan FAR bonus b = min(0.20, Σ bonuses) (ข้อ 55–57, R14, #10). */
-export function bonusOf(b: Bonuses, land: number): number {
+/**
+ * Plan FAR bonus b = min(0.20, Σ bonuses) (ข้อ 52, 55–57; R14, #10):
+ * - green building level 1–4: 5 / 10 / 15 / 20%;
+ * - rainwater retention V m³: none below land/50 m³, else 5% per land/50 m³ (linear: an interpretation);
+ * - affordable housing (condominiums only): bonus floor area 4 × the qualifying area.
+ */
+export function bonusOf(b: Bonuses, land: number, far: number, type: 'office' | 'condo'): number {
   let s = 0;
   if (b.greenLevel) s += [0, 0.05, 0.1, 0.15, 0.2][b.greenLevel];
   if (b.retentionM3) {
-    const base = land / 50;
-    if (b.retentionM3 >= base) s += Math.min(0.2, (0.05 * b.retentionM3) / base);
+    const unit = land / 50;
+    if (b.retentionM3 >= unit) s += Math.min(0.2, (0.05 * b.retentionM3) / unit);
   }
-  if (b.affordableArea) s += Math.min(0.2, (4 * b.affordableArea) / Math.max(1, land * 10));
+  if (b.affordableArea && type === 'condo' && far > 0) s += (4 * b.affordableArea) / (far * land);
   return Math.min(0.2, s);
 }
 
@@ -84,6 +89,12 @@ function siteChecks(site: Site, ctx: Pick<Ctx, 'zone'>, stationResult: string): 
     const th = THRESHOLDS.find((x) => Math.abs(W - x) <= 0.5);
     if (th) out.push({ id: `row-${e.i}`, label: `Edge ${e.i + 1}: ROW near the ${th} m threshold`, status: 'WARN', value: `${W} m`, limit: `${th} m`, source: 'Decision #13: widths from the BMA register', note: 'Within 0.5 m of a legal threshold: confirm the surveyed ROW with the district office.' });
   }
+  for (const e of roads) {
+    const s = wideningOf(e);
+    if (s > 0) out.push({ id: `widening-${e.i}`, label: `Edge ${e.i + 1}: planned widening to ${roadOf(e)!.rowPlanned} m`, status: 'WARN', value: `${s.toFixed(2)} m strip`, source: 'Bangkok Plan 2013 ข้อ 45; decision #19', note: 'The strip is no-build and setbacks run from the planned line. The gates still use the current ROW.' });
+  }
+  const strips = [...new Set(roads.filter((e) => roadOf(e)!.listedL2).map((e) => roadOf(e)!.name ?? `edge ${e.i + 1}`))];
+  if (strips.length) out.push({ id: 'l2', label: 'ล.2 planted strip (2 m) along the road', status: 'INFO', value: strips.join(', '), source: 'Bangkok Plan 2013 ข้อ 40(1); decision #20', note: 'On by default for main roads; the list of ล.2 roads is not verified. Untick it in the edge list if the road is not listed.' });
   out.push({ id: 'station', label: 'Rail station within 500 m (ข้อ 37)', status: 'INFO', value: stationResult, source: 'BMA station points; OSM platform outlines (ODbL). Measured from platform outlines.' });
   return out;
 }
@@ -137,9 +148,12 @@ function run(input: SiteInput, data: EngineData, t0: number): EvalOutput {
     };
   }
 
-  const bonus = bonusOf(input.bonuses, site.area);
+  // #19: a planned widening strip stays in the site area unless the switch excludes it.
+  const strip = g.area(wideningStrip(site));
+  const ruleSite: Site = t.excludePlannedStripFromSite && strip > 0 ? { ...site, area: site.area - strip } : site;
+  const bonus = bonusOf(input.bonuses, ruleSite.area, zr.info.far, input.buildingType);
   const gate = useGate(site, zr.info, input.buildingType, data.transit, t);
-  const ctx: Ctx = { input, site, zone: zr.info, farPlan: zr.info.far * (1 + bonus), bonus, gate, hrGate: hrGate(site) };
+  const ctx: Ctx = { input, site: ruleSite, zone: zr.info, farPlan: zr.info.far * (1 + bonus), bonus, gate, hrGate: hrGate(site) };
 
   const envLR = lowRiseEnvelope(plLR);
   const envHR = highRiseEnvelope(plHR, ctx.hrGate.pass);
@@ -150,7 +164,7 @@ function run(input: SiteInput, data: EngineData, t0: number): EvalOutput {
   const stationText = gate.station === 'PASS' ? 'plot inside the 500 m line' : gate.station === 'UNCERTAIN' ? 'on the 500 m line or near a point-only station (uncertain)' : 'plot beyond 500 m from every platform';
   return {
     ok: true,
-    siteArea: site.area,
+    siteArea: ruleSite.area,
     zone: zr.info,
     banners,
     siteChecks: siteChecks(site, ctx, stationText),

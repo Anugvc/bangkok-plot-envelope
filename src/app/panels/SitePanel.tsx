@@ -6,7 +6,7 @@ import { PRESETS } from '@/app/presets';
 import { m2, num, pct } from '@/app/format';
 import { Checklist } from './Checklist';
 import { EdgeEditor } from './EdgeEditor';
-import { AssumptionSwitches } from './Assumptions';
+import { AssumptionSwitches, BonusInputs } from './Assumptions';
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="space-y-1.5">
@@ -80,6 +80,10 @@ export function SitePanel({ ev }: { ev: EvalOutput | null }) {
       </Section>
 
       <Accordion type="multiple">
+        <AccordionItem value="bonus" className="border-none">
+          <AccordionTrigger className="py-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">FAR bonus</AccordionTrigger>
+          <AccordionContent><BonusInputs /></AccordionContent>
+        </AccordionItem>
         <AccordionItem value="switches" className="border-none">
           <AccordionTrigger className="py-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Assumption switches</AccordionTrigger>
           <AccordionContent><AssumptionSwitches /></AccordionContent>

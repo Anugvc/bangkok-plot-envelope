@@ -26,7 +26,7 @@ export interface Plates {
 
 export function makePlates(site: Site, cat: Category, t: Toggles): Plates {
   const base = g.difference(site.poly, staticInset(site, cat, t));
-  const fl = farLines(site);
+  const fl = farLines(site, t.corner46Mode);
   const cache = new Map<number, g.G>();
   return {
     cat,

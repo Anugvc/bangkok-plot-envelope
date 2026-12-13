@@ -2,7 +2,7 @@
 import type { BuildingType, Check, Design, Floor, Mass, SiteInput, Use, ZoneInfo } from './types';
 import * as g from './geom';
 import { type XY } from './crs';
-import { frontages, insetDistance, ringsLL, roadOf, type Site } from './site';
+import { farLines, frontages, insetDistance, ringsLL, roadOf, type Site } from './site';
 import { SECTION, storeyZ, type Plates } from './envelope';
 import type { UseGate } from './zoning';
 
@@ -43,6 +43,9 @@ export interface Ctx {
 }
 
 const isRes = (t: BuildingType) => t === 'condo';
+
+/** R7: half the required open space is permeable; the strict switch uses the open space provided. */
+const permeableReq = (c: Ctx, osReq: number, openSpace: number) => 0.5 * (c.input.toggles.permeableBasisProvided ? Math.max(osReq, openSpace) : osReq);
 
 function osRequired(c: Ctx, gfa: number, largest: number, hrxl: boolean) {
   const parts: [string, number][] = [
@@ -86,10 +89,22 @@ function eiaCheck(c: Ctx, gfa: number, units: number): Check {
 function planeCheck(c: Ctx, top: number, cut: boolean): Check {
   const roads = frontages(c.site).filter((f) => f.road.isPublic);
   if (!roads.length) return { id: 'plane', label: '2:1 height plane', status: 'WARN', value: 'no public road edge marked', source: SRC.plane, note: 'Mark the road edges: without a road the plane cannot be checked.' };
-  const nearest = roads.reduce((a, b) => (a.road.rowNow <= b.road.rowNow ? a : b));
+  const corner = c.input.toggles.corner46Mode && new Set(roads.map((r) => r.road.rowNow)).size > 1;
+  const governing = farLines(c.site, c.input.toggles.corner46Mode).roads.join(' and ');
+  if (corner) {
+    const widest = Math.max(...roads.map((r) => r.road.rowNow));
+    const narrow = roads.filter((r) => r.road.rowNow < widest);
+    const longest = Math.max(...narrow.map((r) => r.length));
+    return {
+      id: 'plane', label: '2:1 height plane, corner mode (ข้อ 46)', status: longest <= 60 + 1e-6 ? 'WARN' : 'FAIL', binding: cut,
+      value: `top ${fmt(top, 2)} m measured from the far side of ${governing} only; narrow-road frontage ${fmt(longest, 1)} m`,
+      limit: 'H ≤ 2 × D to the wider road; façade on the narrow road ≤ 60 m', source: 'MR55 ข้อ 44, 46 (corner plots)',
+      note: longest <= 60 + 1e-6 ? 'Corner mode is an interpretation (switch); the strict default measures from every road.' : 'The façade along the narrower road exceeds 60 m, so ข้อ 46 cannot be used: switch corner mode off.',
+    };
+  }
   return {
     id: 'plane', label: '2:1 height plane from the far side of the road', status: 'PASS', binding: cut,
-    value: `top ${fmt(top, 2)} m kept within 2 × distance to the far side of ${nearest.road.name ?? 'the road'} (ROW ${nearest.road.rowNow} m)`,
+    value: `top ${fmt(top, 2)} m kept within 2 × distance to the far side of ${governing}`,
     limit: 'H ≤ 2 × D', source: SRC.plane, note: cut ? 'The plane steps the upper floors back from the road.' : undefined,
   };
 }
@@ -175,7 +190,7 @@ export function lowRiseDesign(c: Ctx, pl: Plates): Design {
     const openSpace = site - coverage;
     const permeable = openSpace * (1 - PAVED_LR);
     const operating = c.input.buildingType === 'office' ? total - (t.excludeParkingFromOperatingArea ? best!.parking : 0) : 0;
-    const ok = counted <= cap + 1e-6 && total < 10_000 && coverage <= site - os.req + 1e-6 && permeable >= 0.5 * os.req - 1e-6
+    const ok = counted <= cap + 1e-6 && total < 10_000 && coverage <= site - os.req + 1e-6 && permeable >= permeableReq(c, os.req, openSpace) - 1e-6
       && (!c.gate.applies || c.gate.pass || operating <= c.gate.threshold);
     return { fps, used, total, counted, deck, large, k: best!.k, parking: best!.parking, prog: best!.prog, coverage, os, openSpace, permeable, operating, ok };
   };
@@ -222,8 +237,8 @@ export function lowRiseDesign(c: Ctx, pl: Plates): Design {
       note: r.openSpace >= r.os.req - 1e-6 ? undefined : 'A smaller ground floor would leave the required open space.',
     },
     {
-      id: 'permeable', label: 'Permeable planted area', status: r.permeable >= 0.5 * r.os.req - 1e-6 ? 'PASS' : 'FAIL',
-      value: `${m2(r.permeable)} (open space less ${PAVED_LR * 100}% paving)`, limit: `≥ ${m2(0.5 * r.os.req)}`, source: SRC.permeable,
+      id: 'permeable', label: 'Permeable planted area', status: r.permeable >= permeableReq(c, r.os.req, r.openSpace) - 1e-6 ? 'PASS' : 'FAIL',
+      value: `${m2(r.permeable)} (open space less ${PAVED_LR * 100}% paving)`, limit: `≥ ${m2(permeableReq(c, r.os.req, r.openSpace))}`, source: SRC.permeable,
     },
     c.gate.applies
       ? { ...c.gate.check, id: 'use-gate', status: c.gate.pass || r.operating <= c.gate.threshold ? 'PASS' : 'FAIL', value: `operating area ${m2(r.operating)}`, limit: c.gate.pass ? 'gate met' : `≤ ${m2(c.gate.threshold)}`, note: undefined }
@@ -242,7 +257,7 @@ export function lowRiseDesign(c: Ctx, pl: Plates): Design {
     totals: {
       gfa: r.total, far: r.counted / site, useGfa: r.total - r.parking, parkingGfa: r.parking, operatingArea: r.operating, units: r.prog.units,
       parkingRequired: r.prog.required, coverage: r.coverage, openSpace: r.openSpace, openSpaceRequired: r.os.req,
-      permeable: r.permeable, permeableRequired: 0.5 * r.os.req,
+      permeable: r.permeable, permeableRequired: permeableReq(c, r.os.req, r.openSpace),
     },
   };
 }
@@ -263,6 +278,36 @@ function square(cx: XY, s: number, u: XY): g.G {
   const v: XY = [-u[1], u[0]];
   const pts: XY[] = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([a, b]) => [cx[0] + u[0] * a + v[0] * b, cx[1] + u[1] * a + v[1] * b] as XY);
   return g.polygon(pts);
+}
+
+/** E4 access strip and E6 details: truck bay, ambulance bay, roof clear area (MR50 ข้อ 6, MR69, MR33 ข้อ 22). */
+function fireDetails(c: Ctx, podium: g.G, ring: g.G, top: g.G): Check[] {
+  // Room for a 3 × 10 m uncovered truck bay beside the band: a 1.5 m-shrunk remainder at least 7 m long.
+  const outside = g.difference(c.site.poly, g.union(podium, ring));
+  const core = g.buffer(outside, -1.5, 2);
+  const bayFits = g.polygonsOf(core).some((p) => {
+    const e = p.getEnvelopeInternal();
+    return Math.hypot(e.getWidth(), e.getHeight()) >= 7;
+  });
+  const r = g.inscribedRadius(top);
+  return [
+    {
+      id: 'access-strip', label: '12 m access strip from the frontage to the fire band', status: 'PASS',
+      value: 'the setback band along the qualifying frontage stays unbuilt', limit: '12.00 m wide, own land, uncovered', source: 'MR50 ข้อ 2 ¶3 and ข้อ 5; OCS 101/2543',
+      note: 'Assumes the frontage land is owned and stays unbuilt (05 §4: user confirms).',
+    },
+    {
+      id: 'truck-bay', label: 'Fire truck bay beside the band (3.00 × 10.00 m, uncovered)', status: bayFits ? 'PASS' : 'WARN',
+      value: bayFits ? 'room found outside the band (approximate test)' : 'no clear 3 × 10 m area outside the band', source: 'MR69 (amending MR33 ข้อ 22)',
+      note: bayFits ? undefined : 'A smaller podium, or a bay placed at the band inlet on the frontage, would make room; check in detailed design.',
+    },
+    { id: 'ambulance-bay', label: 'Ambulance bay (2.40 × 7.00 m, 2.85 m clear) within a 60 m walk', status: 'INFO', value: 'left for detailed design', source: 'MR69 (amending MR33 ข้อ 22)' },
+    {
+      id: 'roof-area', label: 'Clear 10 × 10 m area on the roof', status: r >= 7.08 ? 'PASS' : r >= 5 ? 'WARN' : 'FAIL',
+      value: `largest circle in the top floor: ${fmt(2 * r, 1)} m across`, limit: 'a 10.00 m square (needs ≥ 14.2 m across to be sure)', source: 'MR33 ข้อ 29 (as amended)',
+      note: r >= 7.08 ? undefined : 'The top floor may be too narrow for the roof rescue area; widen the tower or stop it lower.',
+    },
+  ];
 }
 
 export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?: g.G } {
@@ -291,7 +336,7 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
   const podOk = (d: number) => {
     const pod = podiumAt(d);
     const os = hrxlOs(cap, g.area(pod));
-    return site - g.area(pod) >= os.req - 1e-6 && permeableOf(pod) >= 0.5 * os.req - 1e-6;
+    return site - g.area(pod) >= os.req - 1e-6 && permeableOf(pod) >= permeableReq(c, os.req, site - g.area(pod)) - 1e-6;
   };
   let dPod = 0;
   if (!podOk(0)) {
@@ -371,6 +416,7 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
   const ring = ringOf(podium);
   const openSpace = site - aPod;
   const permeable = permeableOf(podium);
+  const permReq = permeableReq(c, os.req, openSpace);
   const spaces = podSpaces + state.nB * spacesPerB;
   const planeCut = tower.some((f) => f.area < g.area(towerBase) - 0.5);
 
@@ -394,16 +440,17 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
       limit: 'high-rise from 23.00 m; extra-large from 10,000 m²', source: SRC.category,
     },
     setbackCheck(c, 'HR'),
-    { id: 'fire-ring', label: '6 m fire-access band around the podium', status: 'PASS', value: `${m2(g.area(ring))} kept uncovered`, limit: '≥ 6.00 m wide, uncovered', source: SRC.fire, note: 'Truck bay (3 × 10 m) and ambulance bay (2.40 × 7 m, 2.85 m clear) are left for detailed design.' },
+    { id: 'fire-ring', label: '6 m fire-access band around the podium', status: 'PASS', value: `${m2(g.area(ring))} kept uncovered`, limit: '≥ 6.00 m wide, uncovered, outside planted strips', source: SRC.fire },
+    ...fireDetails(c, podium, ring, tower.length ? tower[tower.length - 1].geom : podium),
     planeCheck(c, deck + SECTION.core, planeCut),
     {
       id: 'openspace', label: 'Open space', status: openSpace >= os.req - 1e-6 ? 'PASS' : 'FAIL', value: m2(openSpace),
       limit: `≥ ${m2(os.req)} (${os.basis})`, source: SRC.openSpace,
     },
     {
-      id: 'permeable', label: 'Permeable planted area (outside the fire band)', status: permeable >= 0.5 * os.req - 1e-6 ? 'PASS' : 'FAIL',
-      value: `${m2(permeable)} (open space less the fire band and ${PAVED_HR * 100}% paving)`, limit: `≥ ${m2(0.5 * os.req)}`, source: SRC.permeable,
-      note: permeable >= 0.5 * os.req - 1e-6 ? undefined : 'The fire band is paved; a smaller podium would leave more planted ground.',
+      id: 'permeable', label: 'Permeable planted area (outside the fire band)', status: permeable >= permReq - 1e-6 ? 'PASS' : 'FAIL',
+      value: `${m2(permeable)} (open space less the fire band and ${PAVED_HR * 100}% paving)`, limit: `≥ ${m2(permReq)}`, source: SRC.permeable,
+      note: permeable >= permReq - 1e-6 ? undefined : 'The fire band is paved; a smaller podium would leave more planted ground.',
     },
     c.gate.applies
       ? { ...c.gate.check, id: 'use-gate', binding: stopReason === 'use', status: c.gate.pass ? c.gate.check.status : state.operating <= c.gate.threshold + 1e-6 ? 'WARN' : 'FAIL', value: `operating area ${m2(state.operating)}${c.gate.pass ? '' : ' (capped)'}`, limit: c.gate.pass ? 'gate met' : `≤ ${m2(c.gate.threshold)}` }
@@ -423,7 +470,7 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
       id: 'D2', name: 'High-rise', status, masses: [mass], checks,
       totals: {
         gfa: state.total, far: state.counted / site, useGfa: state.total - state.parking, parkingGfa: state.parking, operatingArea: state.operating,
-        units: state.prog.units, parkingRequired: state.prog.required, coverage: aPod, openSpace, openSpaceRequired: os.req, permeable, permeableRequired: 0.5 * os.req,
+        units: state.prog.units, parkingRequired: state.prog.required, coverage: aPod, openSpace, openSpaceRequired: os.req, permeable, permeableRequired: permReq,
       },
     },
   };

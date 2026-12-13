@@ -5,7 +5,7 @@ import type { FeatureCollection } from 'geojson';
 import { evaluate } from '@/engine/evaluate';
 import { DEFAULT_BONUSES, DEFAULT_TOGGLES, YIELD } from '@/engine/defaults';
 import { toLL, toXY, type XY } from '@/engine/crs';
-import { buildSite, insetDistance } from '@/engine/site';
+import { buildSite, insetDistance, splays, wideningStrip } from '@/engine/site';
 import { makePlates } from '@/engine/envelope';
 import { category } from '@/engine/designs';
 import { stationIndex, stationTest } from '@/engine/zoning';
@@ -201,6 +201,87 @@ describe('geometry robustness (#33)', () => {
     expect(() => evaluate(input(thin, { 0: 10 }), data)).not.toThrow();
     const dup = local([[0, 0], [0, 0], [30, 0], [30, 30], [0, 30]]);
     expect(() => evaluate(input(dup, {}), data)).not.toThrow();
+  });
+});
+
+describe('fixture C: corner, 20 m road (south) and 8 m soi (west) (05 §3)', () => {
+  const plot = rect(30, 40); // x from the soi, y from the road
+  const corner = (toggles: Partial<Toggles> = {}) => input(plot, { 0: 20, 3: 8 }, 'office', toggles);
+  it('low-rise: roads 2.00, neighbours 3.00, footprint 875 m² (816 strict)', () => {
+    near(g.area(makePlates(buildSite(corner()).site!, 'LR', corner().toggles).base), 875);
+    const strict = corner({ strictInsetOnRoadEdges: true });
+    near(g.area(makePlates(buildSite(strict).site!, 'LR', strict.toggles).base), 816);
+  });
+  it('splay: a triangle with 4.00 m legs at the road–soi corner (BMA44 ข้อ 51)', () => {
+    const sp = splays(buildSite(corner()).site!);
+    expect(sp).toHaveLength(1);
+    near(g.area(sp[0]), 8, 0.01);
+  });
+  it('strict 2:1: the low-rise top (26.90 m) needs x ≥ 5.45', () => {
+    const pl = makePlates(buildSite(corner()).site!, 'LR', corner().toggles);
+    near(g.area(pl.at(26.9)), (27 - 5.45) * 35);
+  });
+  it('high-rise: strict leaves 0.75 m at 62.50 m; ข้อ 46 corner mode gives 409.5 m²', () => {
+    const strict = makePlates(buildSite(corner()).site!, 'HR', corner().toggles);
+    near(g.area(strict.at(62.5)), 0.75 * 22.75); // strict: both roads cut (x ≥ 23.25 and y ≥ 11.25)
+    const cm = corner({ corner46Mode: true });
+    near(g.area(makePlates(buildSite(cm).site!, 'HR', cm.toggles).at(62.5)), 409.5);
+  });
+  it('corner mode warns, and fails when the narrow-road façade exceeds 60 m', () => {
+    const plane = (pts: [number, number][]) => evaluate(input(local(pts), { 0: 20, 3: 8 }, 'office', { corner46Mode: true }), data).designs[0].checks.find((c) => c.id === 'plane');
+    expect(plane([[0, 0], [30, 0], [30, 40], [0, 40]])?.status).toBe('WARN');
+    expect(plane([[0, 0], [30, 0], [30, 70], [0, 70]])?.status).toBe('FAIL');
+  });
+});
+
+describe('strips, widening and switches (M2)', () => {
+  it('ล.2 strip: high-rise keeps 8 m from the road (ring behind the strip), 6 m if the ring may overlap', () => {
+    const inp = input(rect(40, 60), { 0: 30 });
+    inp.edges[0].road!.listedL2 = true;
+    const e = buildSite(inp).site!.edges[0];
+    expect(insetDistance(e, 'HR', inp.toggles)).toBe(8);
+    expect(insetDistance(e, 'HR', { ...inp.toggles, ringMayOverlapStrips: true })).toBe(6);
+    expect(insetDistance(e, 'LR', inp.toggles)).toBe(2);
+  });
+  it('ล.3 strip on a 12 m canal: high-rise 12 m (6 m strip + 6 m band), low-rise 6 m', () => {
+    const inp = input(rect(40, 60), {});
+    inp.edges[2] = { i: 2, type: 'waterway', waterway: { width: 12, listedL3: true } };
+    const e = buildSite(inp).site!.edges[2];
+    expect(insetDistance(e, 'HR', inp.toggles)).toBe(12);
+    expect(insetDistance(e, 'LR', inp.toggles)).toBe(6);
+  });
+  it('planned widening 8 → 12 m: 2 m strip, setbacks from the planned line, optional exclusion from the site', () => {
+    const inp = input(rect(40, 50), { 0: 8 });
+    inp.edges[0].road!.rowPlanned = 12;
+    const site = buildSite(inp).site!;
+    expect(insetDistance(site.edges[0], 'LR', inp.toggles)).toBe(4); // 2 m strip + max(12/10, 2)
+    near(g.area(wideningStrip(site)), 80, 0.01);
+    expect(evaluate(inp, data).siteArea).toBeCloseTo(2000, 0);
+    expect(evaluate({ ...inp, toggles: { ...inp.toggles, excludePlannedStripFromSite: true } }, data).siteArea).toBeCloseTo(1920, 0);
+    expect(evaluate(inp, data).siteChecks.some((c) => c.id === 'widening-0')).toBe(true);
+  });
+  it('permeable basis switch: required becomes half the open space provided', () => {
+    const d = evaluate(presetInput('P3', 'office', (i) => { i.toggles.permeableBasisProvided = true; }), data).designs[0];
+    expect(d.totals.permeableRequired).toBeCloseTo(0.5 * Math.max(d.totals.openSpace, d.totals.openSpaceRequired), 6);
+  });
+  it('high-rise checklist carries the fire details (access strip, truck bay, ambulance bay, roof area)', () => {
+    const ids = evaluate(presetInput('P1'), data).designs[1].checks.map((c) => c.id);
+    for (const id of ['fire-ring', 'access-strip', 'truck-bay', 'ambulance-bay', 'roof-area']) expect(ids).toContain(id);
+  });
+  it('affordable-housing bonus applies to condominiums only', () => {
+    const far = (bt: BuildingType) => evaluate(presetInput('P2', bt, (i) => { i.bonuses = { affordableArea: 500 }; i.toggles.enforceFar10ForHighRise = false; }), data).designs[1].checks.find((c) => c.id === 'far')!.limit!;
+    expect(far('condo')).not.toBe(far('office'));
+  });
+  it('every FAIL and WARN carries a source, and the floors add up to the GFA', () => {
+    for (const p of PRESETS) for (const bt of ['office', 'condo'] as const) {
+      const ev = evaluate(presetInput(p.id, bt), data);
+      for (const c of [...ev.siteChecks, ...ev.designs.flatMap((d) => d.checks)]) expect(c.source.length).toBeGreaterThan(5);
+      for (const d of ev.designs) {
+        for (const c of d.checks) if (c.status === 'FAIL') expect(c.note, `${p.id} ${bt} ${d.id} ${c.id}`).toBeTruthy();
+        const sum = d.masses.flatMap((m) => m.floors).reduce((s, f) => s + f.area, 0);
+        near(sum, d.totals.gfa, 0.5);
+      }
+    }
   });
 });
 
