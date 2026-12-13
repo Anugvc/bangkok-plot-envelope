@@ -58,7 +58,7 @@ export function BonusInputs() {
         Affordable housing area (ข้อ 52), m²
         <input type="number" min={0} step={50} disabled={!condo} className={field} value={bonuses.affordableArea ?? ''} placeholder={condo ? '0' : 'condo only'} onChange={(e) => setBonuses({ ...bonuses, affordableArea: num(e.target.value) })} />
       </label>
-      <p className="text-[10px] text-neutral-500">Bonuses add at most 20% to the plan FAR; a high-rise stays capped at 10:1 unless the switch above allows more.</p>
+      <p className="text-[10px] text-neutral-500">Bonuses add at most 20% to the plan FAR; a high-rise stays capped at 10:1 unless the assumption switch allows more.</p>
     </div>
   );
 }
