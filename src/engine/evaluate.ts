@@ -7,7 +7,7 @@ import { lookupZone, stationDisplayRings, useGate } from './zoning';
 import { highRiseEnvelope, lowRiseEnvelope, makePlates } from './envelope';
 import { highRiseDesign, lowRiseDesign, notPermitted, SRC, type Ctx } from './designs';
 
-export const LAW_BANNER = 'Law as in force on 13 Dec 2026: the 2013 Bangkok Comprehensive Plan as amended by the 2026 BMA ordinance, and building law consolidated to June 2026. Drafts are not modelled.';
+export const LAW_BANNER = 'Law checked to 13 Dec 2026: the 2013 Bangkok Comprehensive Plan as amended by the BMA ordinance of Mar 2026 (factory items only); building law (MR55, MR33, MR7, the 2023 hotel-building MR, the BMA 2544 ordinance) with no amendment found after its June 2026 consolidation; the EIA notification as amended in Jul 2025. The Royal Gazette could not be searched directly after June 2026. Drafts (plan revision 4, the MR33 amendment) are not modelled.';
 
 function empty(issue: PlotIssue, t0: number): EvalOutput {
   return {
