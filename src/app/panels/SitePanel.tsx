@@ -6,6 +6,7 @@ import { PRESETS } from '@/app/presets';
 import { m2, num, pct } from '@/app/format';
 import { Checklist } from './Checklist';
 import { EdgeEditor } from './EdgeEditor';
+import { RulesPanel } from './RulesPanel';
 import { AssumptionSwitches, BonusInputs } from './Assumptions';
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -70,6 +71,10 @@ export function SitePanel({ ev }: { ev: EvalOutput | null }) {
           </SelectContent>
         </Select>
       </Section>
+
+      {ev?.ok && ev.designs.length > 0 && (
+        <Section title="Rules that apply"><RulesPanel ev={ev} /></Section>
+      )}
 
       {ev?.ok && ev.siteChecks.length > 0 && (
         <Section title="Site checks"><Checklist checks={ev.siteChecks} testId="site-checks" /></Section>
