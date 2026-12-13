@@ -2,7 +2,7 @@
 
 Draw a plot in Bangkok (Nana–Asok, zone พ.5). The tool finds its zone, works out the zoning and building-control rules that apply, draws the legal 3D envelope among the real buildings, and proposes a low-rise and a high-rise design, each with a pass/fail checklist citing the clause.
 
-**Live:** https://anugvc.github.io/temp-repo/
+**Live:** https://anugvc.github.io/bangkok-plot-envelope/
 
 Presets P1–P4 show the main stories: a Sukhumvit plot where the high-rise wins (P1), an 11 m soi beyond 500 m of a station where the พ.5 office gate caps the building and a condominium does not (P2), an 8 m soi where only the low-rise design is permitted (P3), and a road at exactly the 12.0 m threshold (P4). Draw your own plot with **Draw new plot**, drag corners to edit it, and type each edge as road, neighbour, waterway or public land.
 
