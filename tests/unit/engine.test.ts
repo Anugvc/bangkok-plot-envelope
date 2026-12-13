@@ -201,6 +201,24 @@ describe('พ.5 cases', () => {
     const test = (far: number) => stationTest(buildSite(input(local([[far - 20, -10], [far, -10], [far, 10], [far - 20, 10]]), {})).site!, idx).result;
     expect(test(499)).toBe('PASS');
     expect(test(501)).not.toBe('PASS');
+    // ±10 m near-line band (#12, plan 08 R3 D5): outlines are drawn to about ±10 m.
+    const near = (far: number) => stationTest(buildSite(input(local([[far - 20, -10], [far, -10], [far, 10], [far - 20, 10]]), {})).site!, idx).near;
+    expect(near(480)).toBe(false);
+    expect(near(495)).toBe(true);
+    expect(near(505)).toBe(true);
+    expect(near(530)).toBe(false);
+  });
+  it('an office gate met only by a station line within 10 m is a WARN, not a PASS', () => {
+    const plat = local([[-10, -150], [0, -150], [0, 150], [-10, 150]]);
+    const transit: FeatureCollection = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { kind: 'platform', name: 't', status: 'open', source: 'osm' }, geometry: { type: 'Polygon', coordinates: [[...plat, plat[0]]] } }] };
+    const gateAt = (far: number) => {
+      // ROW 10 m: high-rise is allowed but the class-12 road test fails, so only the station can lift the cap.
+      const inp = input(local([[far - 40, -20], [far, -20], [far, 20], [far - 40, 20]]), { 0: 10 });
+      const ev = evaluate(inp, { zones: data.zones, transit });
+      return ev.designs.find((d) => d.id === 'D2')!.checks.find((k) => k.id === 'use-gate');
+    };
+    expect(gateAt(480)?.status).toBe('PASS');
+    expect(gateAt(496)?.status).toBe('WARN');
   });
   it('FAR bonus vs the 10:1 high-rise cap (#10)', () => {
     const capped = evaluate(presetInput('P1', 'office', (i) => { i.bonuses = { greenLevel: 4 }; }), data).designs[1];

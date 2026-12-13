@@ -17,14 +17,14 @@ const fmt = (v: number, d = 0) => v.toLocaleString('en-US', { maximumFractionDig
 const m2 = (v: number) => `${fmt(v)} m²`;
 
 export const SRC = {
-  far: 'Bangkok Plan 2013 ข้อ 22 (พ.5 FAR 10:1), ข้อ 57 (bonus ≤ 20%); MR33 ข้อ 5 as replaced by MR50 ข้อ 7 (≤ 10:1 for high-rise/extra-large)',
+  far: 'Bangkok Plan 2013 ข้อ 22 ¶3 (๑) (พ.5 FAR 10:1), ข้อ 57 (bonuses together ≤ 20%); MR33 ข้อ 5 as replaced by MR50 ข้อ 7 (≤ 10:1 for high-rise/extra-large)',
   farOther: 'Bangkok Plan 2013 (zone FAR, Gazette table); MR33 ข้อ 5 (≤ 10:1 for high-rise/extra-large)',
   category: 'Building Control Act s.4 (high-rise: roof deck ≥ 23.00 m); MR33 ข้อ 1 (extra-large: ≥ 10,000 m²)',
   setbackLR: 'MR55 ข้อ 41 (road: 6 m from centreline if ROW < 10 m, ROW/10 if 10–20 m, 2 m if > 20 m); MR55 ข้อ 50 (3 m with openings); BMA 2544 ข้อ 55 (2 m clear band)',
   setbackHR: 'MR33 ข้อ 4 as replaced by MR50 ข้อ 7 (6.00 m from every boundary at every level, basements included; 8 m behind a ล.2 strip)',
   plane: 'MR55 ข้อ 44: height ≤ 2 × horizontal distance to the far side of the road',
-  openSpace: 'Bangkok Plan 2013 ข้อ 22 (OSR × floor area); MR55 ข้อ 33 (largest floor: 30% residential, 10% other); BMA 2544 ข้อ 52(1)–(2)¹ (land: 30% residential, 10% other); MR33 ข้อ 6 (high-rise: the same land shares)',
-  permeable: 'Bangkok Plan 2013 ข้อ 22: at least 50% of the open space is permeable planted ground',
+  openSpace: 'Bangkok Plan 2013 ข้อ 22 ¶3 (๒) (OSR 3% × floor area, never below the building-control minimum); MR55 ข้อ 33 (largest floor: 30% residential, 10% other); BMA 2544 ข้อ 52(1)–(2)¹ (land: 30% residential, 10% other); MR33 ข้อ 6 (high-rise: the same land shares)',
+  permeable: 'Bangkok Plan 2013 ข้อ 22 ¶3 (๒): at least 50% of the open space is permeable ground for planting',
   parking: 'BMA 2544 ข้อ 84¹: office 1 per 60 m²; condominium 1 per unit ≥ 60 m²; large building 1 per 120 m² (the larger applies)',
   k90: 'BMA 2544 ข้อ 90¹: 15 or more spaces need an entrance on a public road ≥ 6 m wide',
   hrGate: 'MR33 ข้อ 2 as replaced by MR50 ข้อ 5: frontage ≥ 12 m on a public road with ROW ≥ 10 m (≥ 18 m above 30,000 m²), continuing to a road of that width',

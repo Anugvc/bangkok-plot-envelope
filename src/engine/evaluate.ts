@@ -161,7 +161,8 @@ function run(input: SiteInput, data: EngineData, t0: number): EvalOutput {
   const { design: d2, fireRing } = highRiseDesign(ctx, plHR);
   if (zr.info.shares.length > 1) for (const d of [d1, d2]) if (d.status === 'PASS') d.checks.unshift({ id: 'multi-zone', label: 'Plot spans several zones', status: 'WARN', source: 'Decision #21', note: 'Each part follows its own zone; split the evaluation before relying on it.' });
 
-  const stationText = gate.station === 'PASS' ? 'plot inside the 500 m line' : gate.station === 'UNCERTAIN' ? 'on the 500 m line or near a point-only station (uncertain)' : 'plot beyond 500 m from every platform';
+  const stationText = (gate.station === 'PASS' ? 'plot inside the 500 m line' : gate.station === 'UNCERTAIN' ? 'on the 500 m line or near a point-only station (uncertain)' : 'plot beyond 500 m from every platform')
+    + (gate.stationNear ? '; part of it within 10 m of the line (outlines are drawn to about ±10 m: survey to confirm)' : '');
   return {
     ok: true,
     siteArea: ruleSite.area,

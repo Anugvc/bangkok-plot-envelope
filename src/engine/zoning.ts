@@ -97,8 +97,11 @@ export function lookupZone(site: Site, zones: FeatureCollection, override?: stri
 
 // ---------------------------------------------------------------- station 500 m (R12, #12)
 
-interface StationIndex { sure: g.G; maybe: g.G; display: g.G; pointOnly: string[] }
+interface StationIndex { sure: g.G; inner: g.G; outer: g.G; maybe: g.G; display: g.G; pointOnly: string[] }
 const stationCache = new WeakMap<FeatureCollection, Map<boolean, StationIndex>>();
+
+/** Platform outlines are bulk-drawn to about ±10 m (#12): within this band of the 500 m line the result is a WARN. */
+export const NEAR_LINE = 10;
 
 /** Half the length of a typical platform, for stations known only as a point (R12). */
 const HALF_PLATFORM = 75;
@@ -118,6 +121,8 @@ export function stationIndex(transit: FeatureCollection, includeConstruction: bo
   }
   const platformUnion = g.unionAll(platforms);
   const sureParts: g.G[] = [g.buffer(platformUnion, 500, 8)];
+  const innerParts: g.G[] = [g.buffer(platformUnion, 500 - NEAR_LINE, 8)];
+  const outerParts: g.G[] = [g.buffer(platformUnion, 500 + NEAR_LINE, 8)];
   const maybeParts: g.G[] = [];
   const pointOnly: string[] = [];
   for (const f of transit.features as Feature<Point>[]) {
@@ -127,23 +132,29 @@ export function stationIndex(transit: FeatureCollection, includeConstruction: bo
     if (!platformUnion.isEmpty() && g.distance(pt, platformUnion) < 150) continue; // has an outline
     pointOnly.push(p.name);
     sureParts.push(g.buffer(pt, 490, 8));
+    innerParts.push(g.buffer(pt, 490, 8));
     maybeParts.push(g.buffer(pt, 500 + HALF_PLATFORM, 8));
   }
   const sure = g.unionAll(sureParts);
   const maybe = g.union(sure, g.unionAll(maybeParts));
-  const idx = { sure, maybe, display: g.buffer(platformUnion, 500, 8), pointOnly };
+  const idx = { sure, inner: g.unionAll(innerParts), outer: g.unionAll(outerParts), maybe, display: g.buffer(platformUnion, 500, 8), pointOnly };
   byToggle.set(includeConstruction, idx);
   return idx;
 }
 
 export type GateResult = 'PASS' | 'FAIL' | 'UNCERTAIN';
 
-/** R12: the footprint (here conservatively the whole plot) must lie inside the 500 m line. */
-export function stationTest(site: Site, idx: StationIndex): { result: GateResult; distance: number } {
+/**
+ * R12: the footprint (here conservatively the whole plot) must lie inside the 500 m line.
+ * `near` (#12, plan 08 R3 D5): some part of the plot lies within 10 m of the line, inside or outside,
+ * where the platform outlines are not precise enough to decide.
+ */
+export function stationTest(site: Site, idx: StationIndex): { result: GateResult; distance: number; near: boolean } {
   const d = g.distance(site.poly, idx.sure);
-  if (g.area(g.difference(site.poly, idx.sure)) < 0.01) return { result: 'PASS', distance: 0 };
-  if (g.area(g.intersection(site.poly, idx.maybe)) > 0.01) return { result: 'UNCERTAIN', distance: d };
-  return { result: 'FAIL', distance: d };
+  const near = g.area(g.intersection(site.poly, idx.outer)) > 0.01 && g.area(g.difference(site.poly, idx.inner)) >= 0.01;
+  if (g.area(g.difference(site.poly, idx.sure)) < 0.01) return { result: 'PASS', distance: 0, near };
+  if (g.area(g.intersection(site.poly, idx.maybe)) > 0.01) return { result: 'UNCERTAIN', distance: d, near };
+  return { result: 'FAIL', distance: d, near };
 }
 
 /** R11 class-X road test (ข้อ 36): ROW ≥ X, frontage ≥ F, continuity confirmed, mass within D. */
@@ -169,29 +180,34 @@ export interface UseGate {
   pass: boolean; // the conditional use may exceed the threshold
   check: Check;
   station: GateResult;
+  stationNear: boolean; // within 10 m of the 500 m line (#12)
 }
 
-const SRC_P5 = 'Bangkok Plan 2013 ข้อ 22 (๘): office > 10,000 m² operating area needs ROW ≥ 12 m (ข้อ 36) or a station within 500 m (ข้อ 37)';
+const SRC_P5 = 'Bangkok Plan 2013 ข้อ 22 ¶2 (๑๐): office > 10,000 m² operating area needs ROW ≥ 12 m (ข้อ 36(๒)) or a station within 500 m of the platform line (ข้อ 37)';
 
 /** The use gate for this zone and building type (#31; R10 for condos outside พ.5). */
 export function useGate(site: Site, zone: ZoneInfo, buildingType: 'office' | 'condo', transit: FeatureCollection, t: Toggles): UseGate {
   const idx = stationIndex(transit, t.countUnderConstructionStations);
   const st = stationTest(site, idx);
-  const stNote = st.result === 'PASS' ? 'inside the 500 m station line' : st.result === 'UNCERTAIN' ? 'straddles the 500 m line or a point-only station (uncertain)' : `${st.distance.toFixed(0)} m beyond the 500 m station line`;
+  const nearTxt = st.near ? ', within 10 m of the line' : '';
+  const stNote = st.result === 'PASS' ? `inside the 500 m station line${nearTxt}` : st.result === 'UNCERTAIN' ? 'straddles the 500 m line or a point-only station (uncertain)' : `${st.distance.toFixed(0)} m beyond the 500 m station line${nearTxt}`;
   if (zone.code === 'พ.5' && buildingType === 'office') {
     const r = roadTest(site, 12, 12, 200);
     const pass = r.pass || st.result === 'PASS';
     const nearRow = r.best && Math.abs(r.best.row - 12) <= 0.5;
+    const nearSt = !r.pass && st.near; // the gate rests on a station line drawn to ±10 m
     return {
-      applies: true, threshold: 10_000, pass, station: st.result,
+      applies: true, threshold: 10_000, pass, station: st.result, stationNear: st.near,
       check: {
         id: 'use-gate', label: 'พ.5 office gate: operating area above 10,000 m²',
-        status: pass ? (nearRow && !(st.result === 'PASS') ? 'WARN' : 'PASS') : 'WARN',
+        status: pass ? ((nearRow && !(st.result === 'PASS')) || nearSt ? 'WARN' : 'PASS') : 'WARN',
         value: pass ? (r.pass ? r.reason : `station: ${stNote}`) : `road: ${r.reason}; station: ${stNote}`,
         limit: 'ROW ≥ 12 m or station ≤ 500 m',
         source: SRC_P5,
         note: pass
-          ? nearRow ? 'The ROW is within 0.5 m of the 12 m threshold: confirm it with the district office before relying on it.' : undefined
+          ? nearSt ? 'The plot is within 10 m of the 500 m station line, and platform outlines are drawn to about ±10 m: confirm the distance by survey before relying on it.'
+            : nearRow ? 'The ROW is within 0.5 m of the 12 m threshold: confirm it with the district office before relying on it.' : undefined
+          : nearSt ? 'Office operating area is capped at 10,000 m² here, but the plot is within 10 m outside the 500 m station line (platform outlines are drawn to about ±10 m): a survey may lift the cap.'
           : 'Office operating area is capped at 10,000 m² here. A road of ROW ≥ 12 m with ≥ 12 m frontage, or a plot inside the 500 m station line, would lift the cap; a condominium is not gated in พ.5.',
       },
     };
@@ -203,7 +219,7 @@ export function useGate(site: Site, zone: ZoneInfo, buildingType: 'office' | 'co
     const pass5 = r16.pass || pass10;
     const threshold = pass10 ? Infinity : pass5 ? 10_000 : 5_000;
     return {
-      applies: threshold < Infinity, threshold, pass: pass10, station: st.result,
+      applies: threshold < Infinity, threshold, pass: pass10, station: st.result, stationNear: st.near,
       check: {
         id: 'use-gate', label: `${zone.code} condominium gate (R10)`, status: pass10 ? 'PASS' : 'WARN',
         value: pass10 ? 'no cap' : `capped at ${threshold.toLocaleString('en-US')} m²`, limit: '≤ 5,000 free; 5,000–10,000 ROW 16 m or station; > 10,000 ROW 30 m or station',
@@ -212,7 +228,7 @@ export function useGate(site: Site, zone: ZoneInfo, buildingType: 'office' | 'co
     };
   }
   return {
-    applies: false, threshold: Infinity, pass: true, station: st.result,
+    applies: false, threshold: Infinity, pass: true, station: st.result, stationNear: st.near,
     check: {
       id: 'use-gate', label: zone.code === 'พ.5' ? 'พ.5 use gate (condominiums are not gated)' : `${zone.code} use gates`,
       status: zone.code === 'พ.5' ? 'PASS' : 'INFO', value: zone.code === 'พ.5' ? 'not gated' : 'not modelled outside พ.5',
