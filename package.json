@@ -1,0 +1,51 @@
+{
+  "name": "bangkok-plot-envelope",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Draw a plot in Bangkok (Nana\u2013Asok, zone \u0e1e.5) and see the rules, the legal 3D envelope and two designs with checklists.",
+  "engines": {
+    "node": ">=25"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "deploy": "npm run build && bash scripts/deploy.sh dist",
+    "deploy:placeholder": "bash scripts/deploy.sh placeholder"
+  },
+  "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2",
+    "jsts": "2.12.1",
+    "lucide-react": "1.91.0",
+    "maplibre-gl": "6.22.0",
+    "proj4": "2.23.0",
+    "radix-ui": "1.8.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "terra-draw": "1.40.0",
+    "terra-draw-maplibre-gl-adapter": "1.5.0",
+    "zod": "4.6.7",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/geojson": "7946.0.16",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "shadcn": "4.24.1",
+    "tailwindcss": "4.3.5",
+    "tw-animate-css": "1.4.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "4.1.12"
+  }
+}
