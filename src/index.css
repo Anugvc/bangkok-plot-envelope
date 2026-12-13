@@ -17,3 +17,8 @@ html, body, #root { height: 100%; margin: 0; }
     @apply border-border outline-ring/50; }
   body {
     @apply bg-background text-foreground; } }
+/* Keep MapLibre's controls clear of the side panels (desktop layout). */
+@media (min-width: 900px) {
+  .maplibregl-ctrl-bottom-right { margin-right: 400px; }
+  .maplibregl-ctrl-bottom-left { margin-left: 340px; }
+}

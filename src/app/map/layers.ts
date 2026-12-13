@@ -1,7 +1,7 @@
 // MapLibre sources and layers (06 §6 "Map layers").
 import type * as ml from 'maplibre-gl';
 import type { Feature, FeatureCollection, Polygon } from 'geojson';
-import type { EvalOutput, LngLat, Use } from '@/engine/types';
+import type { EdgeInput, EvalOutput, LngLat, Use } from '@/engine/types';
 import type { AppData } from '@/app/data';
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
@@ -81,16 +81,8 @@ export function addContextLayers(map: ml.Map, data: AppData) {
     },
   });
 
-  map.addSource('envelope', { type: 'geojson', data: EMPTY });
-  map.addLayer({
-    id: 'envelope', type: 'fill-extrusion', source: 'envelope',
-    paint: {
-      'fill-extrusion-color': ['match', ['get', 'kind'], 'highRise', '#8b5cf6', '#3b82f6'],
-      'fill-extrusion-base': ['get', 'z0'],
-      'fill-extrusion-height': ['get', 'z1'],
-      'fill-extrusion-opacity': 0.18,
-    },
-  });
+  // Floors first: fill-extrusion layers share a depth buffer, so floors drawn after the
+  // translucent envelope would be hidden inside it. Drawn before, they show through it.
   map.addSource('floors', { type: 'geojson', data: EMPTY });
   map.addLayer({
     id: 'floors', type: 'fill-extrusion', source: 'floors',
@@ -100,6 +92,23 @@ export function addContextLayers(map: ml.Map, data: AppData) {
       'fill-extrusion-height': ['get', 'z1'],
       'fill-extrusion-opacity': 0.92,
     },
+  });
+
+  map.addSource('envelope', { type: 'geojson', data: EMPTY });
+  map.addLayer({
+    id: 'envelope', type: 'fill-extrusion', source: 'envelope',
+    paint: {
+      'fill-extrusion-color': ['match', ['get', 'kind'], 'highRise', '#8b5cf6', '#3b82f6'],
+      'fill-extrusion-base': ['get', 'z0'],
+      'fill-extrusion-height': ['get', 'z1'],
+      'fill-extrusion-opacity': 0.28,
+    },
+  });
+  map.addSource('edge-labels', { type: 'geojson', data: EMPTY });
+  map.addLayer({
+    id: 'edge-labels', type: 'symbol', source: 'edge-labels',
+    layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true },
+    paint: { 'text-color': ['case', ['get', 'road'], '#0369a1', '#404040'], 'text-halo-color': '#ffffff', 'text-halo-width': 2 },
   });
 
   map.addSource('issue', { type: 'geojson', data: EMPTY });
@@ -149,4 +158,19 @@ export function renderEvaluation(map: ml.Map, ev: EvalOutput | null, design: 'D1
 export function hideBuildingsOnPlot(map: ml.Map, ids: number[]) {
   if (!map.getLayer('buildings')) return;
   map.setFilter('buildings', ids.length ? ['!', ['in', ['id'], ['literal', ids]]] : null);
+}
+
+/** Number each plot edge at its midpoint; road edges also show their ROW. */
+export function renderEdges(map: ml.Map, plot: LngLat[], edges: EdgeInput[]) {
+  const features: Feature[] = plot.length < 3 ? [] : plot.map((a, i) => {
+    const b = plot[(i + 1) % plot.length];
+    const e = edges[i];
+    const road = e?.type === 'road' && e.road;
+    return {
+      type: 'Feature',
+      properties: { label: road ? `${i + 1} · ${e.road!.rowNow} m road` : `${i + 1}`, road: !!road },
+      geometry: { type: 'Point', coordinates: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] },
+    };
+  });
+  setData(map, 'edge-labels', fc(features));
 }

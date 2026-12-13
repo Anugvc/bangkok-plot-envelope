@@ -1,16 +1,16 @@
 import { useEffect, useRef } from 'react';
 import type * as ml from 'maplibre-gl';
 import { maplibregl } from './maplibre';
-import { addContextLayers, hideBuildingsOnPlot, renderEvaluation } from './layers';
+import { addContextLayers, hideBuildingsOnPlot, renderEdges, renderEvaluation } from './layers';
 import { createPlotDraw } from './draw';
-import { mapCtl } from './controller';
+import { BASEMAP_STYLE, mapCtl, NANA_ASOK } from './controller';
 import { useStore } from '@/app/store';
 import type { AppData } from '@/app/data';
+import type { LngLat } from '@/engine/types';
 import { autoEdges, buildingsOnPlot } from '@/app/geo';
 
-// OpenFreeMap live tiles over OpenStreetMap data (#26): no key; tiles must not be bundled.
-export const BASEMAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
-export const NANA_ASOK: [number, number] = [100.5565, 13.7385];
+const sameRing = (a: LngLat[], b: LngLat[]) =>
+  a.length === b.length && a.every((p, i) => Math.abs(p[0] - b[i][0]) < 1e-9 && Math.abs(p[1] - b[i][1]) < 1e-9);
 
 export default function MapView({ data, onReady }: { data: AppData; onReady?: () => void }) {
   const el = useRef<HTMLDivElement>(null);
@@ -27,6 +27,7 @@ export default function MapView({ data, onReady }: { data: AppData; onReady?: ()
       attributionControl: { compact: true },
     });
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+    map.getCanvas().setAttribute('aria-label', 'Map of Nana–Asok. Draw or edit the plot here.');
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
     (window as unknown as { __map?: ml.Map }).__map = map;
     mapCtl.map = map;
@@ -37,6 +38,7 @@ export default function MapView({ data, onReady }: { data: AppData; onReady?: ()
       mapCtl.draw = createPlotDraw(map, {
         onChange(ring) {
           const s = useStore.getState();
+          if (sameRing(ring, s.plot)) return; // selection or re-render, not an edit
           // Same vertex count (a drag) keeps the user's edge settings; otherwise re-detect.
           s.setPlot(ring, s.edges.length === ring.length ? undefined : autoEdges(ring, data.roads));
           if (s.presetId) s.setPreset(null);
@@ -53,6 +55,7 @@ export default function MapView({ data, onReady }: { data: AppData; onReady?: ()
         useStore.subscribe((s, p) => {
           if (s.evaluation !== p.evaluation || s.selectedDesign !== p.selectedDesign) paint();
           if (s.plot !== p.plot) hideBuildingsOnPlot(map, buildingsOnPlot(s.plot, data.buildings));
+          if (s.plot !== p.plot || s.edges !== p.edges) renderEdges(map, s.plot, s.edges);
         }),
       );
       paint();
