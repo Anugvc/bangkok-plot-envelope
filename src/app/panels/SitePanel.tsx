@@ -6,6 +6,7 @@ import { PRESETS } from '@/app/presets';
 import { m2, num, pct } from '@/app/format';
 import { Checklist } from './Checklist';
 import { EdgeEditor } from './EdgeEditor';
+import { AssumptionSwitches } from './Assumptions';
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="space-y-1.5">
@@ -78,16 +79,20 @@ export function SitePanel({ ev }: { ev: EvalOutput | null }) {
         <EdgeEditor />
       </Section>
 
-      {ev?.ok && ev.assumptions.length > 0 && (
-        <Accordion type="single" collapsible>
+      <Accordion type="multiple">
+        <AccordionItem value="switches" className="border-none">
+          <AccordionTrigger className="py-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Assumption switches</AccordionTrigger>
+          <AccordionContent><AssumptionSwitches /></AccordionContent>
+        </AccordionItem>
+        {ev?.ok && ev.assumptions.length > 0 && (
           <AccordionItem value="a" className="border-none">
-            <AccordionTrigger className="py-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Assumptions ({ev.assumptions.length})</AccordionTrigger>
+            <AccordionTrigger className="py-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Assumptions applied ({ev.assumptions.length})</AccordionTrigger>
             <AccordionContent>
               <ul className="list-disc space-y-1 pl-4 text-[11px] leading-snug text-neutral-700">{ev.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
             </AccordionContent>
           </AccordionItem>
-        </Accordion>
-      )}
+        )}
+      </Accordion>
       {ev?.ok && <p className="text-[10px] text-neutral-400">Evaluated in {num(ev.timingMs, 1)} ms.</p>}
     </div>
   );

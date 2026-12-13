@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type * as ml from 'maplibre-gl';
 import { maplibregl } from './maplibre';
-import { addContextLayers, hideBuildingsOnPlot, renderEdges, renderEvaluation } from './layers';
+import { addContextLayers, hideBuildingsOnPlot, renderEdgeHover, renderEdges, renderEvaluation } from './layers';
 import { createPlotDraw } from './draw';
 import { BASEMAP_STYLE, mapCtl, NANA_ASOK } from './controller';
 import { useStore } from '@/app/store';
@@ -56,6 +56,7 @@ export default function MapView({ data, onReady }: { data: AppData; onReady?: ()
           if (s.evaluation !== p.evaluation || s.selectedDesign !== p.selectedDesign) paint();
           if (s.plot !== p.plot) hideBuildingsOnPlot(map, buildingsOnPlot(s.plot, data.buildings));
           if (s.plot !== p.plot || s.edges !== p.edges) renderEdges(map, s.plot, s.edges);
+          if (s.plot !== p.plot || s.hoverEdge !== p.hoverEdge) renderEdgeHover(map, s.plot, s.hoverEdge);
         }),
       );
       paint();

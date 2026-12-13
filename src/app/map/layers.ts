@@ -104,6 +104,9 @@ export function addContextLayers(map: ml.Map, data: AppData) {
       'fill-extrusion-opacity': 0.28,
     },
   });
+  map.addSource('edge-hover', { type: 'geojson', data: EMPTY });
+  map.addLayer({ id: 'edge-hover', type: 'line', source: 'edge-hover', paint: { 'line-color': '#f59e0b', 'line-width': 7, 'line-opacity': 0.9 } });
+
   map.addSource('edge-labels', { type: 'geojson', data: EMPTY });
   map.addLayer({
     id: 'edge-labels', type: 'symbol', source: 'edge-labels',
@@ -173,4 +176,10 @@ export function renderEdges(map: ml.Map, plot: LngLat[], edges: EdgeInput[]) {
     };
   });
   setData(map, 'edge-labels', fc(features));
+}
+
+/** Highlight one plot edge (hovered in the edge list). */
+export function renderEdgeHover(map: ml.Map, plot: LngLat[], i: number | null) {
+  const ok = i != null && plot.length >= 3 && i < plot.length;
+  setData(map, 'edge-hover', fc(ok ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [plot[i!], plot[(i! + 1) % plot.length]] } }] : []));
 }

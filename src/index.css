@@ -22,3 +22,6 @@ html, body, #root { height: 100%; margin: 0; }
   .maplibregl-ctrl-bottom-right { margin-right: 400px; }
   .maplibregl-ctrl-bottom-left { margin-left: 340px; }
 }
+@media (max-width: 899px) {
+  .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { margin-bottom: 2.75rem; }
+}

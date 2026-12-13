@@ -28,7 +28,7 @@ describe('shipped data (WP1)', () => {
 });
 
 describe('presets (WP1)', () => {
-  it('has P1–P3', () => expect(PRESETS.map((p) => p.id)).toEqual(['P1', 'P2', 'P3']));
+  it('has P1–P4', () => expect(PRESETS.map((p) => p.id)).toEqual(['P1', 'P2', 'P3', 'P4']));
 
   it.each(PRESETS.map((p) => [p.id, p] as const))('%s is a valid SiteInput with a road on edge 0', (_id, p) => {
     const input = { plot: p.plot, edges: p.edges, buildingType: p.buildingType, ...YIELD[p.buildingType], toggles: DEFAULT_TOGGLES, bonuses: DEFAULT_BONUSES };
@@ -36,8 +36,8 @@ describe('presets (WP1)', () => {
     expect(p.edges[0].type).toBe('road');
   });
 
-  it('preset roads have the widths the stories need (P1 30 m, P2 11 m, P3 8 m)', () => {
-    expect(PRESETS.map((p) => p.edges[0].road?.rowNow)).toEqual([30, 11, 8]);
+  it('preset roads have the widths the stories need (P1 30 m, P2 11 m, P3 8 m, P4 12 m)', () => {
+    expect(PRESETS.map((p) => p.edges[0].road?.rowNow)).toEqual([30, 11, 8, 12]);
   });
 
   it('auto edge detection finds the same road and width on each preset front edge', () => {

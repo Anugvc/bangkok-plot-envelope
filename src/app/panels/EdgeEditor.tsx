@@ -24,11 +24,12 @@ export function EdgeEditor() {
   const plot = useStore((s) => s.plot);
   const edges = useStore((s) => s.edges);
   const setEdge = useStore((s) => s.setEdge);
+  const setHover = useStore((s) => s.setHoverEdge);
   if (plot.length < 3) return null;
   return (
     <ol className="space-y-1.5" data-testid="edges">
       {edges.map((e) => (
-        <li key={e.i} className="rounded-md border border-neutral-200 px-2 py-1.5">
+        <li key={e.i} className="rounded-md border border-neutral-200 px-2 py-1.5 hover:border-amber-400" onMouseEnter={() => setHover(e.i)} onMouseLeave={() => setHover(null)}>
           <div className="flex items-center gap-2">
             <span className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${e.type === 'road' ? 'bg-sky-600' : 'bg-neutral-500'}`}>{e.i + 1}</span>
             <span className="w-14 text-xs tabular-nums text-neutral-600">{m(edgeLength(plot, e.i))}</span>

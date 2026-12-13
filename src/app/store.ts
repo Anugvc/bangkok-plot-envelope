@@ -15,6 +15,7 @@ export interface AppState {
   selectedDesign: DesignId;
   evaluation: EvalOutput | null;
   drawing: boolean;
+  hoverEdge: number | null;
 
   setPlot: (plot: LngLat[], edges?: EdgeInput[]) => void;
   setEdge: (i: number, edge: Partial<EdgeInput>) => void;
@@ -25,6 +26,7 @@ export interface AppState {
   selectDesign: (id: DesignId) => void;
   setEvaluation: (e: EvalOutput | null) => void;
   setDrawing: (on: boolean) => void;
+  setHoverEdge: (i: number | null) => void;
   reset: () => void;
 }
 
@@ -43,6 +45,7 @@ const initial = {
   selectedDesign: 'D1' as DesignId,
   evaluation: null as EvalOutput | null,
   drawing: false,
+  hoverEdge: null as number | null,
 };
 
 export const useStore = create<AppState>()((set) => ({
@@ -62,5 +65,6 @@ export const useStore = create<AppState>()((set) => ({
   selectDesign: (selectedDesign) => set({ selectedDesign }),
   setEvaluation: (evaluation) => set({ evaluation }),
   setDrawing: (drawing) => set({ drawing }),
+  setHoverEdge: (hoverEdge) => set({ hoverEdge }),
   reset: () => set({ ...initial }),
 }));

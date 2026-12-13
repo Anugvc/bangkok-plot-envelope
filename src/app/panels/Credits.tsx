@@ -9,7 +9,7 @@ export function Credits() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button size="sm" variant="ghost" className="h-7 text-xs">Credits</Button>
+        <Button size="sm" variant="ghost" className="h-7 px-2 text-xs">Credits</Button>
       </SheetTrigger>
       <SheetContent className="overflow-y-auto">
         <SheetHeader>
