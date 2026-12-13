@@ -1,4 +1,4 @@
-import type { EvalOutput } from '@/engine/types';
+import type { BuildingType, EvalOutput } from '@/engine/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useStore } from '@/app/store';
@@ -28,6 +28,7 @@ export function SitePanel({ ev }: { ev: EvalOutput | null }) {
         <div className="rounded-md bg-sky-50 p-2 text-xs leading-snug text-sky-950">
           <div className="font-semibold">{preset.name}</div>
           <p className="mt-0.5">{preset.story}</p>
+          <p className="mt-1 font-medium" data-testid="type-note">{preset.typeNotes[buildingType]}</p>
           <details className="mt-1 text-[11px] text-sky-900/80">
             <summary className="cursor-pointer">Provenance</summary>
             <ul className="mt-1 list-disc space-y-0.5 pl-4">{Object.values(preset.provenance).map((t) => <li key={t}>{t}</li>)}</ul>
@@ -63,11 +64,13 @@ export function SitePanel({ ev }: { ev: EvalOutput | null }) {
       )}
 
       <Section title="Building type">
-        <Select value={buildingType} onValueChange={(v) => setBuildingType(v as 'office' | 'condo')}>
+        <Select value={buildingType} onValueChange={(v) => setBuildingType(v as BuildingType)}>
           <SelectTrigger size="sm" className="w-full text-xs" aria-label="Building type" data-testid="building-type"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="office" className="text-xs">Office</SelectItem>
             <SelectItem value="condo" className="text-xs">Condominium (อาคารอยู่อาศัยรวม)</SelectItem>
+            <SelectItem value="hotel" className="text-xs">Hotel (โรงแรม)</SelectItem>
+            <SelectItem value="retail" className="text-xs">Retail (department store, mall)</SelectItem>
           </SelectContent>
         </Select>
       </Section>

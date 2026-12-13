@@ -1,6 +1,6 @@
 // "The rules that apply" (brief §3 Output): every rule for this plot, with this plot's numbers
 // and its source. Built from the engine's own functions, so the panel and the envelope agree.
-import type { Check, EvalOutput, SiteInput, Status } from '@/engine/types';
+import type { BuildingType, Check, EvalOutput, SiteInput, Status } from '@/engine/types';
 import { buildSite, farLines, insetDistance, roadOf, splays, wideningOf } from '@/engine/site';
 import { bonusOf } from '@/engine/evaluate';
 import { SRC } from '@/engine/designs';
@@ -20,6 +20,18 @@ function pick(ev: EvalOutput, id: string, prefer: 'D1' | 'D2'): Check | undefine
   return undefined;
 }
 
+const GATE_TXT: Record<'office' | 'hotel' | 'retail', string> = {
+  office: 'Office over 10,000 m² of operating area',
+  hotel: 'Hotel over 80 rooms',
+  retail: 'Retail over 10,000 m² of operating area',
+};
+const PARKING_TXT: Record<BuildingType, string> = {
+  office: 'Parking: 1 space per 60 m² of office (1 per 120 m² for large buildings, whichever is more)',
+  condo: 'Parking: 1 space per unit of 60 m² or more; large buildings 1 per 120 m²',
+  hotel: 'Parking: 10 spaces for the first 30 rooms, 1 per 5 rooms to 100, then 1 per 10; large buildings 1 per 120 m²',
+  retail: 'Parking: 1 space per 20 m² of department-store floor area (1 per 120 m² for large buildings, whichever is more)',
+};
+
 export function rulesFor(input: SiteInput, ev: EvalOutput): RuleGroup[] {
   if (!ev.ok || !ev.designs.length) return [];
   const { site } = buildSite(input);
@@ -29,7 +41,8 @@ export function rulesFor(input: SiteInput, ev: EvalOutput): RuleGroup[] {
   const area = ev.siteArea;
   const bonus = bonusOf(input.bonuses, area, z.far, input.buildingType);
   const farPlan = z.far * (1 + bonus);
-  const office = input.buildingType === 'office';
+  const bt = input.buildingType;
+  const res = bt === 'condo';
 
   const zoning: Rule[] = [
     {
@@ -46,8 +59,10 @@ export function rulesFor(input: SiteInput, ev: EvalOutput): RuleGroup[] {
   const gate = pick(ev, 'use-gate', 'D2');
   if (gate) {
     zoning.push({
-      id: 'use', label: office && z.code === 'พ.5' ? 'Office over 10,000 m² of operating area: ROW ≥ 12 m or a station within 500 m' : gate.label,
-      value: gate.status === 'PASS' ? 'met on this plot' : gate.status === 'NA' || gate.status === 'INFO' ? (gate.value ?? '') : 'not met: office operating area capped at 10,000 m²',
+      id: 'use', label: z.code === 'พ.5' && bt !== 'condo' ? `${GATE_TXT[bt]}: ROW ≥ ${bt === 'retail' ? 16 : 12} m or a station within 500 m` : gate.label,
+      value: gate.status === 'NA' || gate.status === 'INFO' ? (gate.value ?? '')
+        : gate.limit === 'gate met' ? (gate.status === 'WARN' ? 'met, with a warning (see the checklist)' : 'met on this plot')
+        : gate.status === 'PASS' ? 'met on this plot' : `not met: capped at ${(gate.limit ?? '').replace('≤ ', '')}`,
       status: gate.status === 'INFO' || gate.status === 'NA' ? undefined : gate.status, source: gate.source,
     });
   }
@@ -78,8 +93,8 @@ export function rulesFor(input: SiteInput, ev: EvalOutput): RuleGroup[] {
     }),
     ...(splays(site).length ? [{ id: 'splay', label: 'Corner splay: a triangle with 4 m legs stays clear', value: `${splays(site).length} corner${splays(site).length > 1 ? 's' : ''} on this plot`, source: 'BMA 2544 ข้อ 51¹' }] : []),
     { id: 'fire', label: 'High-rise: an uncovered 6 m fire-access band all round, plus truck and ambulance bays', value: 'kept outside planted strips unless the switch allows it', source: SRC.fire },
-    { id: 'open-min', label: office ? 'Open space also ≥ 10% of the largest floor and ≥ 10% of the land (non-residential)' : 'Open space also ≥ 30% of the largest floor and ≥ 30% of the land (residential)', value: `at least ${fmt((office ? 0.1 : 0.3) * area)} m² of open land, whatever the design`, source: SRC.openSpace },
-    { id: 'parking', label: office ? 'Parking: 1 space per 60 m² of office (1 per 120 m² for large buildings, whichever is more)' : 'Parking: 1 space per unit of 60 m² or more; large buildings 1 per 120 m²', value: '28 m² of floor area per space, counted in FAR', source: SRC.parking },
+    { id: 'open-min', label: res ? 'Open space also ≥ 30% of the largest floor and ≥ 30% of the land (residential)' : `Open space also ≥ 10% of the largest floor and ≥ 10% of the land (non-residential${bt === 'hotel' ? '; 30% of the land if the BMA reads a hotel as residential' : ''})`, value: `at least ${fmt((res ? 0.3 : 0.1) * area)} m² of open land, whatever the design`, source: bt === 'hotel' ? SRC.hotelOs : SRC.openSpace },
+    { id: 'parking', label: PARKING_TXT[bt], value: '28 m² of floor area per space, counted in FAR', source: SRC.parking },
     { id: 'k90', label: '15 or more spaces: car-park entrance on a public road ≥ 6 m', value: widest ? `widest public road here: ${fmt(widest, 1)} m` : 'no public road edge', status: widest >= 6 ? 'PASS' : 'FAIL', source: SRC.k90 },
   ];
   return [

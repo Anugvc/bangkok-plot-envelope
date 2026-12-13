@@ -6,7 +6,7 @@ import { useStore } from '@/app/store';
 const TOGGLES: { key: keyof Toggles; label: string; ref: string }[] = [
   { key: 'enforceFar10ForHighRise', label: 'Cap high-rise FAR at 10:1 (off: allow the plan’s 12:1 with a warning)', ref: '#10' },
   { key: 'excludeParkingFromFAR', label: 'Exclude parking from the floor area counted for FAR', ref: '#9' },
-  { key: 'excludeParkingFromOperatingArea', label: 'Exclude parking from office operating area (พ.5 use gate)', ref: '#11' },
+  { key: 'excludeParkingFromOperatingArea', label: 'Exclude parking from office and retail operating area (พ.5 use gates)', ref: '#11' },
   { key: 'gatePerBuilding', label: 'Apply the พ.5 use gate per building, not per site', ref: '#11' },
   { key: 'countUnderConstructionStations', label: 'Count rail stations under construction for the 500 m rule', ref: '#12' },
   { key: 'excludePlannedStripFromSite', label: 'Exclude a planned road-widening strip from site area', ref: '#19' },

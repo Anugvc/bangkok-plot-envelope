@@ -10,7 +10,12 @@ const SPACE_GROSS = 28; // m² of floor area per parking space, aisles included 
 const PAVED_LR = 0.25; // share of low-rise open space assumed paved (drive, drop-off)
 const PAVED_HR = 0.15; // share of high-rise open space outside the fire ring assumed paved
 const FIRE_RING = 6;
-const TOWER_MAX: Record<BuildingType, number> = { office: 1200, condo: 1000 };
+/** Tower plate limit (design assumption, not law); retail D2 is a large-format block with no tower. */
+const TOWER_MAX: Record<BuildingType, number> = { office: 1200, condo: 1000, hotel: 1100, retail: Infinity };
+/** The main use of each type's floors above the parking. */
+const MAIN_USE: Record<BuildingType, Use> = { office: 'office', condo: 'residential', hotel: 'hotel', retail: 'retail' };
+/** Types whose พ.5 gate counts operating area (ข้อ 4 พื้นที่ประกอบการ). */
+const hasOperatingArea = (t: BuildingType) => t === 'office' || t === 'retail';
 const MAX_BASEMENTS = 6;
 
 const fmt = (v: number, d = 0) => v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -25,11 +30,12 @@ export const SRC = {
   plane: 'MR55 ข้อ 44: height ≤ 2 × horizontal distance to the far side of the road',
   openSpace: 'Bangkok Plan 2013 ข้อ 22 ¶3 (๒) (OSR 3% × floor area, never below the building-control minimum); MR55 ข้อ 33 (largest floor: 30% residential, 10% other); BMA 2544 ข้อ 52(1)–(2)¹ (land: 30% residential, 10% other); MR33 ข้อ 6 (high-rise: the same land shares)',
   permeable: 'Bangkok Plan 2013 ข้อ 22 ¶3 (๒): at least 50% of the open space is permeable ground for planting',
-  parking: 'BMA 2544 ข้อ 84¹: office 1 per 60 m²; condominium 1 per unit ≥ 60 m²; large building 1 per 120 m² (the larger applies)',
+  parking: 'MR7 ข้อ 3(1) (as amended by MR64); BMA 2544 ข้อ 84–85¹: office 1 per 60 m²; condominium 1 per unit ≥ 60 m²; hotel 10 for the first 30 rooms, then 1 per 5 rooms to 100, 1 per 10 above; department store 1 per 20 m²; large building 1 per 120 m² or the per-use sum, the larger',
   k90: 'BMA 2544 ข้อ 90¹: 15 or more spaces need an entrance on a public road ≥ 6 m wide',
   hrGate: 'MR33 ข้อ 2 as replaced by MR50 ข้อ 5: frontage ≥ 12 m on a public road with ROW ≥ 10 m (≥ 18 m above 30,000 m²), continuing to a road of that width',
   fire: 'MR33 ข้อ 3 as replaced by MR50 ข้อ 6: an uncovered 6.00 m fire-access road all round; MR69 truck and ambulance bays',
-  eia: 'MoNRE EIA notification of 20 Dec 2566, annex 4, as amended by No. 2 (2568; RG 142 ตอนพิเศษ 260 ง, in force 1 Aug 2568): item 31 condominiums ≥ 80 units or ≥ 4,000 m²; item 27.3 private office buildings that are high-rise (≥ 23 m) or extra-large (≥ 10,000 m²)',
+  eia: 'MoNRE EIA notification of 20 Dec 2566, annex 4, as amended by No. 2 (2568; RG 142 ตอนพิเศษ 260 ง, in force 1 Aug 2568): item 31 condominiums and item 30 hotels ≥ 80 units/rooms or ≥ 4,000 m²; item 27.2–27.3 retail and private office buildings that are high-rise (≥ 23 m) or extra-large (≥ 10,000 m²)',
+  hotelOs: 'Hotel-building MR 2566 ข้อ 18 (10% of the largest floor), ข้อ 20(1) (high-rise: MR33 ข้อ 6(2), 10% of the land); BMA 2544 ข้อ 52¹ (10% of the land read as non-residential; 30% if a hotel is read as residential)',
 };
 
 export interface Ctx {
@@ -68,15 +74,38 @@ function osRequired(c: Ctx, gfa: number, largest: number, hrxl: boolean) {
 
 interface Programme { units: number; required: number; basis: string; mainArea: number }
 
+/** BMA 2544 ข้อ 84(2)¹: 10 spaces for the first 30 rooms, 1 per 5 rooms to 100, then 1 per 10 rooms (fractions round up, ข้อ 85). */
+export const hotelSpaces = (rooms: number) =>
+  rooms <= 0 ? 0 : 10 + Math.ceil(Math.max(0, Math.min(rooms, 100) - 30) / 5) + Math.ceil(Math.max(0, rooms - 100) / 10);
+
+/**
+ * Parking required (register PK1–PK8). `mainArea` is the floor area of the main use (gross, as MR7 counts it).
+ * The hotel programme is rooms, lobby and back-of-house only: function rooms (MR7 1 per 10 m² of hall) and
+ * restaurants or shops (1 per 20 m²) would add to it.
+ */
 function parkingFor(c: Ctx, mainArea: number, nonParking: number, large: boolean): Programme {
   const t = c.input.buildingType;
-  const units = t === 'condo' ? Math.floor((mainArea * c.input.efficiency) / c.input.avgUnitNet) : 0;
-  const perUse = t === 'office' ? Math.ceil(mainArea / 60) : c.input.avgUnitNet >= 60 ? units : 0;
+  const units = t === 'condo' || t === 'hotel' ? Math.floor((mainArea * c.input.efficiency) / c.input.avgUnitNet) : 0;
+  const perUse = t === 'office' ? Math.ceil(mainArea / 60)
+    : t === 'retail' ? Math.ceil(mainArea / 20)
+    : t === 'hotel' ? hotelSpaces(units)
+    : c.input.avgUnitNet >= 60 ? units : 0;
   const large120 = large ? Math.ceil(nonParking / 120) : 0;
   const required = Math.max(perUse, large120);
-  const basis = required === large120 && large ? `large building: 1 per 120 m² of ${m2(nonParking)}` : t === 'office' ? `office: 1 per 60 m² of ${m2(mainArea)}` : 'condominium units under 60 m²: none per unit';
+  const perUseBasis: Record<BuildingType, string> = {
+    office: `office: 1 per 60 m² of ${m2(mainArea)}`,
+    retail: `department store: 1 per 20 m² of ${m2(mainArea)}`,
+    hotel: `hotel: ${units} rooms → ${perUse}`,
+    condo: c.input.avgUnitNet >= 60 ? `condominium: 1 per unit, ${units} units` : 'condominium units under 60 m²: none per unit',
+  };
+  const basis = required === large120 && large && large120 > perUse ? `large building: 1 per 120 m² of ${m2(nonParking)}` : perUseBasis[t];
   return { units, required, basis, mainArea };
 }
+
+/** The quantity a พ.5 gate counts: rooms (hotel) or operating area (office, retail). */
+const gateAmount = (c: Ctx, units: number, operating: number) => (c.gate.measure === 'rooms' ? units : operating);
+const gateText = (c: Ctx, v: number) => (c.gate.measure === 'rooms' ? `${v} rooms` : `operating area ${m2(v)}`);
+const gateLimit = (c: Ctx) => (c.gate.measure === 'rooms' ? `≤ ${c.gate.threshold} rooms` : `≤ ${m2(c.gate.threshold)}`);
 
 function k90Check(c: Ctx, required: number): Check {
   if (required < 15) return { id: 'k90', label: 'Car-park entrance road (ข้อ 90)', status: 'NA', value: `${required} spaces`, limit: 'applies from 15 spaces', source: SRC.k90 };
@@ -90,15 +119,31 @@ function k90Check(c: Ctx, required: number): Check {
 
 function eiaCheck(c: Ctx, gfa: number, units: number, cat: Mass['category']): Check {
   const t = c.input.buildingType;
-  if (t === 'condo') {
+  const note = 'An EIA report must be approved before the construction permit.';
+  if (t === 'condo' || t === 'hotel') {
     const need = units >= 80 || gfa >= 4000;
-    return { id: 'eia', label: 'Environmental impact assessment (item 31)', status: 'INFO', value: need ? 'required' : 'not required', limit: '≥ 80 units or ≥ 4,000 m²', source: SRC.eia, note: need ? 'An EIA report must be approved before the construction permit.' : undefined };
+    const what = t === 'condo' ? 'units' : 'rooms';
+    return { id: 'eia', label: `Environmental impact assessment (item ${t === 'condo' ? 31 : 30})`, status: 'INFO', value: need ? 'required' : 'not required', limit: `≥ 80 ${what} or ≥ 4,000 m²`, source: SRC.eia, note: need ? note : undefined };
   }
-  // Item 27.3: a high-rise or extra-large building used as a private office (the whole building, or ≥ 10,000 m² of it).
+  // Items 27.2 (retail, department stores, shopping centres) and 27.3 (private offices): high-rise or extra-large
+  // buildings in that use, the whole building or ≥ 10,000 m² of it.
   const need = cat !== 'small' && cat !== 'L';
   return {
-    id: 'eia', label: 'Environmental impact assessment (item 27.3, offices)', status: 'INFO', value: need ? `required (${cat})` : 'not required (below high-rise and extra-large)',
-    limit: 'high-rise (≥ 23 m) or extra-large (≥ 10,000 m²)', source: SRC.eia, note: need ? 'An EIA report must be approved before the construction permit.' : undefined,
+    id: 'eia', label: `Environmental impact assessment (item ${t === 'office' ? '27.3, offices' : '27.2, retail'})`, status: 'INFO',
+    value: need ? `required (${cat})` : 'not required (below high-rise and extra-large)',
+    limit: 'high-rise (≥ 23 m) or extra-large (≥ 10,000 m²)', source: SRC.eia, note: need ? note : undefined,
+  };
+}
+
+/** Open space check; a hotel passes cleanly only if it also meets the 30%-of-land reading of BMA 2544 ข้อ 52 (register OS5). */
+function openSpaceCheck(c: Ctx, provided: number, os: { req: number; basis: string }, fixNote?: string): Check {
+  const ok = provided >= os.req - 1e-6;
+  const strict = c.input.buildingType === 'hotel' ? 0.3 * c.site.area : 0;
+  const warn = ok && provided < strict - 1e-6;
+  return {
+    id: 'openspace', label: 'Open space', status: !ok ? 'FAIL' : warn ? 'WARN' : 'PASS', value: m2(provided),
+    limit: `≥ ${m2(os.req)} (${os.basis})`, source: c.input.buildingType === 'hotel' ? SRC.hotelOs : SRC.openSpace,
+    note: !ok ? fixNote : warn ? `Meets 10% of the land (hotel read as non-residential). If BMA 2544 ข้อ 52 is read as treating a hotel as residential, ${m2(strict)} (30% of the land) is needed: confirm with the BMA.` : undefined,
   };
 }
 
@@ -193,11 +238,12 @@ export function lowRiseDesign(c: Ctx, pl: Plates): Design {
     }
     const deck = storeyZ(sec, deckIdx).z1;
     const large = total > 2000 || (deck >= 15 && total > 1000);
-    // Parking floors from L2 upward, as few as cover the requirement.
+    // Parking floors from L2 upward, as few as cover the requirement. Retail sells on L1 too.
+    const l1Main = c.input.buildingType === 'retail' ? used[0] : 0;
     let best: { k: number; parking: number; prog: Programme } | null = null;
     for (let k = 0; k < used.length; k++) {
       const parking = used.slice(1, 1 + k).reduce((s, a) => s + a, 0);
-      const main = used.slice(1 + k).reduce((s, a) => s + a, 0);
+      const main = l1Main + used.slice(1 + k).reduce((s, a) => s + a, 0);
       const prog = parkingFor(c, main, total - parking, large);
       best = { k, parking, prog };
       if (Math.floor(parking / SPACE_GROSS) >= prog.required) break;
@@ -207,9 +253,9 @@ export function lowRiseDesign(c: Ctx, pl: Plates): Design {
     const os = osRequired(c, counted, Math.max(0, ...used), false);
     const openSpace = site - coverage;
     const permeable = openSpace * (1 - PAVED_LR);
-    const operating = c.input.buildingType === 'office' ? total - (t.excludeParkingFromOperatingArea ? best!.parking : 0) : 0;
+    const operating = hasOperatingArea(c.input.buildingType) ? total - (t.excludeParkingFromOperatingArea ? best!.parking : 0) : 0;
     const ok = counted <= cap + 1e-6 && total < 10_000 && coverage <= site - os.req + 1e-6 && permeable >= permeableReq(c, os.req, openSpace) - 1e-6
-      && (!c.gate.applies || c.gate.pass || operating <= c.gate.threshold);
+      && (!c.gate.applies || c.gate.pass || gateAmount(c, best!.prog.units, operating) <= c.gate.threshold);
     return { fps, used, total, counted, deck, large, k: best!.k, parking: best!.parking, prog: best!.prog, coverage, os, openSpace, permeable, operating, ok };
   };
 
@@ -228,7 +274,7 @@ export function lowRiseDesign(c: Ctx, pl: Plates): Design {
 
   const floors: Floor[] = r.used.map((_, i) => {
     const { z0, z1 } = storeyZ(sec, i);
-    const use: Use = i === 0 ? 'lobby' : i <= r.k ? 'parking' : c.input.buildingType === 'office' ? 'office' : 'residential';
+    const use: Use = i === 0 ? (c.input.buildingType === 'retail' ? 'retail' : 'lobby') : i <= r.k ? 'parking' : MAIN_USE[c.input.buildingType];
     return mkFloor(i + 1, z0, z1, use, r.fps[i]);
   });
   const mass: Mass = { id: 'A', floors, deckHeight: r.deck, topHeight: r.deck + SECTION.core, area: r.total, category: category(r.deck, r.total) };
@@ -249,17 +295,17 @@ export function lowRiseDesign(c: Ctx, pl: Plates): Design {
     },
     setbackCheck(c, 'LR'),
     planeCheck(c, r.deck + SECTION.core, planeCut),
-    {
-      id: 'openspace', label: 'Open space', status: r.openSpace >= r.os.req - 1e-6 ? 'PASS' : 'FAIL',
-      value: m2(r.openSpace), limit: `≥ ${m2(r.os.req)} (${r.os.basis})`, source: SRC.openSpace,
-      note: r.openSpace >= r.os.req - 1e-6 ? undefined : 'A smaller ground floor would leave the required open space.',
-    },
+    openSpaceCheck(c, r.openSpace, r.os, 'A smaller ground floor would leave the required open space.'),
     {
       id: 'permeable', label: 'Permeable planted area', status: r.permeable >= permeableReq(c, r.os.req, r.openSpace) - 1e-6 ? 'PASS' : 'FAIL',
       value: `${m2(r.permeable)} (open space less ${PAVED_LR * 100}% paving)`, limit: `≥ ${m2(permeableReq(c, r.os.req, r.openSpace))}`, source: SRC.permeable,
     },
     c.gate.applies
-      ? { ...c.gate.check, id: 'use-gate', status: c.gate.pass || r.operating <= c.gate.threshold ? 'PASS' : 'FAIL', value: `operating area ${m2(r.operating)}`, limit: c.gate.pass ? 'gate met' : `≤ ${m2(c.gate.threshold)}`, note: undefined }
+      ? (() => {
+        const amt = gateAmount(c, r.prog.units, r.operating);
+        const under = amt <= c.gate.threshold;
+        return { ...c.gate.check, id: 'use-gate', status: under ? 'PASS' : c.gate.pass ? c.gate.check.status : 'FAIL', value: gateText(c, amt), limit: under ? gateLimit(c) : c.gate.pass ? 'gate met' : gateLimit(c), note: under ? undefined : c.gate.check.note } as Check;
+      })()
       : c.gate.check,
     {
       id: 'parking', label: 'Parking spaces', status: spaces >= r.prog.required ? 'PASS' : 'FAIL',
@@ -366,21 +412,26 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
   const podium = podiumAt(dPod);
   const aPod = g.area(podium);
 
-  // Tower: ≤ 1,200 m² (office) or 1,000 m² (condo), centred on the inscribed circle of the
-  // highest plate that still fits it, turned to the main road; storeys added to the target.
-  const amax = TOWER_MAX[c.input.buildingType];
-  const fitsAt = (z: number) => g.area(g.intersection(pl.at(z), podium)) >= amax;
-  let zRef = podTop;
-  if (fitsAt(podTop)) {
-    let lo = podTop, hi = podTop + 600;
-    for (let it = 0; it < 8; it++) { const mid = (lo + hi) / 2; if (fitsAt(mid)) lo = mid; else hi = mid; }
-    zRef = lo;
+  // Tower: ≤ 1,200 m² (office), 1,100 m² (hotel) or 1,000 m² (condo), centred on the inscribed circle of the
+  // highest plate that still fits it, turned to the main road; storeys added to the target. Retail is a
+  // large-format block instead: every storey is the podium plate, cut by the 2:1 plane.
+  const largeFormat = c.input.buildingType === 'retail';
+  const amax = largeFormat ? aPod : TOWER_MAX[c.input.buildingType];
+  let towerBase = podium;
+  if (!largeFormat) {
+    const fitsAt = (z: number) => g.area(g.intersection(pl.at(z), podium)) >= amax;
+    let zRef = podTop;
+    if (fitsAt(podTop)) {
+      let lo = podTop, hi = podTop + 600;
+      for (let it = 0; it < 8; it++) { const mid = (lo + hi) / 2; if (fitsAt(mid)) lo = mid; else hi = mid; }
+      zRef = lo;
+    }
+    const refPlate = g.intersection(pl.at(zRef), podium);
+    const center = g.inscribedCenter(g.polygonsOf(refPlate).sort((a, b) => g.area(b) - g.area(a))[0] ?? podium, 0.5);
+    const mainRoad = c.site.edges.filter((e) => roadOf(e)?.isPublic).sort((a, b) => b.len - a.len)[0];
+    const sq = square(center, Math.sqrt(amax), mainRoad ? mainRoad.dir : [1, 0]);
+    towerBase = g.intersection(sq, podium);
   }
-  const refPlate = g.intersection(pl.at(zRef), podium);
-  const center = g.inscribedCenter(g.polygonsOf(refPlate).sort((a, b) => g.area(b) - g.area(a))[0] ?? podium, 0.5);
-  const mainRoad = c.site.edges.filter((e) => roadOf(e)?.isPublic).sort((a, b) => b.len - a.len)[0];
-  const sq = square(center, Math.sqrt(amax), mainRoad ? mainRoad.dir : [1, 0]);
-  const towerBase = g.intersection(sq, podium);
 
   const podFloors = [0, 1, 2].map((i) => ({ ...storeyZ(sec, i), area: aPod }));
   const basementPlate = pl.base; // 6 m inset applies below ground too (E5)
@@ -389,7 +440,8 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
   const podSpaces = Math.floor((2 * aPod) / SPACE_GROSS);
 
   const tower: { z0: number; z1: number; geom: g.G; area: number }[] = [];
-  let state = { nB: 0, prog: parkingFor(c, 0, aPod, true), total: 3 * aPod, counted: 3 * aPod, parking: 2 * aPod, operating: 0 };
+  const l1Main = largeFormat ? aPod : 0; // retail sells on L1
+  let state = { nB: 0, prog: parkingFor(c, l1Main, aPod, true), total: 3 * aPod, counted: 3 * aPod, parking: 2 * aPod, operating: 0 };
   const minTower = Math.max(150, 0.3 * amax);
   let stopReason = 'plate';
   for (let j = 3; j < 120; j++) {
@@ -399,15 +451,15 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
     if (a < minTower) { stopReason = 'plane'; break; }
     const main = tower.reduce((s, f) => s + f.area, 0) + a;
     const nonParkingGuess = aPod + main;
-    const prog = parkingFor(c, main, nonParkingGuess, true);
+    const prog = parkingFor(c, main + l1Main, nonParkingGuess, true);
     const nB = Math.max(0, Math.ceil(Math.max(0, prog.required - podSpaces) / Math.max(1, spacesPerB)));
     if (nB > MAX_BASEMENTS) { stopReason = 'parking'; break; }
     const parking = 2 * aPod + nB * aB;
     const total = aPod + main + parking;
     const counted = t.excludeParkingFromFAR ? total - parking : total;
-    const operating = c.input.buildingType === 'office' ? aPod + main + (t.excludeParkingFromOperatingArea ? 0 : parking) : 0;
+    const operating = hasOperatingArea(c.input.buildingType) ? aPod + main + (t.excludeParkingFromOperatingArea ? 0 : parking) : 0;
     if (counted > cap + 1e-6) { stopReason = counted > capFar ? 'far' : '30k'; break; }
-    if (c.gate.applies && !c.gate.pass && operating > c.gate.threshold) { stopReason = 'use'; break; }
+    if (c.gate.applies && !c.gate.pass && gateAmount(c, prog.units, operating) > c.gate.threshold) { stopReason = 'use'; break; }
     tower.push({ z0, z1, geom, area: a });
     state = { nB, prog, total, counted, parking, operating };
   }
@@ -415,17 +467,17 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
   while (tower.length && g.area(g.intersection(towerBase, pl.at(tower[tower.length - 1].z1 + SECTION.core))) < 16) tower.pop();
   if (tower.length) {
     const main = tower.reduce((s, f) => s + f.area, 0);
-    const prog = parkingFor(c, main, aPod + main, true);
+    const prog = parkingFor(c, main + l1Main, aPod + main, true);
     const nB = Math.max(0, Math.ceil(Math.max(0, prog.required - podSpaces) / Math.max(1, spacesPerB)));
     const parking = 2 * aPod + nB * aB;
     const total = aPod + main + parking;
-    state = { nB, prog, total, counted: t.excludeParkingFromFAR ? total - parking : total, parking, operating: c.input.buildingType === 'office' ? aPod + main + (t.excludeParkingFromOperatingArea ? 0 : parking) : 0 };
+    state = { nB, prog, total, counted: t.excludeParkingFromFAR ? total - parking : total, parking, operating: hasOperatingArea(c.input.buildingType) ? aPod + main + (t.excludeParkingFromOperatingArea ? 0 : parking) : 0 };
   }
 
   const floors: Floor[] = [];
   for (let b = state.nB; b >= 1; b--) floors.push(mkFloor(-b, -3 * b, -3 * (b - 1), 'parking', basementPlate)); // B1 = level −1
-  podFloors.forEach((f, i) => floors.push(mkFloor(i + 1, f.z0, f.z1, i === 0 ? 'lobby' : 'parking', podium)));
-  const mainUse: Use = c.input.buildingType === 'office' ? 'office' : 'residential';
+  podFloors.forEach((f, i) => floors.push(mkFloor(i + 1, f.z0, f.z1, i === 0 ? (largeFormat ? 'retail' : 'lobby') : 'parking', podium)));
+  const mainUse: Use = MAIN_USE[c.input.buildingType];
   tower.forEach((f, j) => floors.push(mkFloor(j + 4, f.z0, f.z1, mainUse, f.geom)));
   const deck = floors[floors.length - 1].z1;
   const mass: Mass = { id: 'T', floors, deckHeight: deck, topHeight: deck + SECTION.core, area: state.total, category: category(deck, state.total) };
@@ -442,7 +494,7 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
   const capNote: Record<string, string> = {
     far: 'FAR is the binding limit.',
     '30k': 'Above 30,000 m² the road must be ≥ 18 m wide (MR33 ข้อ 2); this design stops at 30,000 m².',
-    use: 'The พ.5 office gate caps operating area at 10,000 m² here.',
+    use: `The พ.5 ${c.input.buildingType} gate caps this design at ${c.gate.measure === 'rooms' ? `${c.gate.threshold} rooms` : `${m2(c.gate.threshold)} of operating area`} here.`,
     plane: 'The 2:1 plane and the setbacks leave no more tower floors.',
     parking: `More than ${MAX_BASEMENTS} basement levels would be needed for the parking.`,
     plate: '',
@@ -462,17 +514,14 @@ export function highRiseDesign(c: Ctx, pl: Plates): { design: Design; fireRing?:
     { id: 'fire-ring', label: '6 m fire-access band around the podium', status: 'PASS', value: `${m2(g.area(ring))} kept uncovered`, limit: '≥ 6.00 m wide, uncovered, outside planted strips', source: SRC.fire },
     ...fireDetails(c, podium, ring, tower.length ? tower[tower.length - 1].geom : podium),
     planeCheck(c, deck + SECTION.core, planeCut),
-    {
-      id: 'openspace', label: 'Open space', status: openSpace >= os.req - 1e-6 ? 'PASS' : 'FAIL', value: m2(openSpace),
-      limit: `≥ ${m2(os.req)} (${os.basis})`, source: SRC.openSpace,
-    },
+    openSpaceCheck(c, openSpace, os),
     {
       id: 'permeable', label: 'Permeable planted area (outside the fire band)', status: permeable >= permReq - 1e-6 ? 'PASS' : 'FAIL',
       value: `${m2(permeable)} (open space less the fire band and ${PAVED_HR * 100}% paving)`, limit: `≥ ${m2(permReq)}`, source: SRC.permeable,
       note: permeable >= permReq - 1e-6 ? undefined : 'The fire band is paved; a smaller podium would leave more planted ground.',
     },
     c.gate.applies
-      ? { ...c.gate.check, id: 'use-gate', binding: stopReason === 'use', status: c.gate.pass ? c.gate.check.status : state.operating <= c.gate.threshold + 1e-6 ? 'WARN' : 'FAIL', value: `operating area ${m2(state.operating)}${c.gate.pass ? '' : ' (capped)'}`, limit: c.gate.pass ? 'gate met' : `≤ ${m2(c.gate.threshold)}` }
+      ? { ...c.gate.check, id: 'use-gate', binding: stopReason === 'use', status: c.gate.pass ? c.gate.check.status : gateAmount(c, state.prog.units, state.operating) <= c.gate.threshold + 1e-6 ? 'WARN' : 'FAIL', value: `${gateText(c, gateAmount(c, state.prog.units, state.operating))}${c.gate.pass ? '' : ' (capped)'}`, limit: c.gate.pass ? 'gate met' : gateLimit(c) }
       : c.gate.check,
     {
       id: 'parking', label: 'Parking spaces', status: spaces >= state.prog.required ? 'PASS' : 'FAIL',

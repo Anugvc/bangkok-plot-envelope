@@ -22,22 +22,46 @@ const SPECS = [
   {
     id: 'P1', name: 'P1 · Sukhumvit frontage', road: 'ถนนสุขุมวิท', roadEn: 'Sukhumvit Road',
     anchor: [100.5572, 13.7393], side: 'S', frontage: 60, depth: 50, buildingType: 'office',
-    story: 'About 3,000 m² on Sukhumvit (30 m ROW) by BTS Nana. High-rise wins: FAR 10 binds, a FAR bonus would hit the 10:1 high-rise cap, and the 2:1 height plane steps the tower back from the road.',
+    story: 'About 3,000 m² on Sukhumvit (30 m ROW) by BTS Nana. High-rise wins for every type, and the 2:1 height plane steps the upper floors back from the road.',
+    typeNotes: {
+      office: 'Office: FAR 10 binds; a FAR bonus would hit the 10:1 high-rise cap.',
+      condo: 'Condominium: FAR 10 binds; 30% of the land stays open.',
+      hotel: 'Hotel: the 30 m road and BTS Nana lift the 80-room gate; FAR 10 binds.',
+      retail: 'Retail: parking at 1 space per 20 m² fills six basements before FAR 10 is reached.',
+    },
   },
   {
     id: 'P2', name: 'P2 · Soi 3, beyond 500 m', road: 'ถนนสุขุมวิท 3 (นานาเหนือ)', roadEn: 'Sukhumvit Soi 3 (Nana Nuea)',
     anchor: [100.55385, 13.7469], side: 'W', frontage: 50, depth: 50, buildingType: 'office',
-    story: 'About 2,500 m² on an 11 m soi, more than 500 m from every rail platform. พ.5 caps an office at 10,000 m² of operating area here (road < 12 m, no station); a condominium is not capped. Switch office ↔ condo to see the use gate flip.',
+    story: 'About 2,500 m² on an 11 m soi, more than 500 m from every rail platform, so the พ.5 use gates fail (road < 12 m, no station). Switch the building type to see each gate.',
+    typeNotes: {
+      office: 'Office: capped at 10,000 m² of operating area.',
+      condo: 'Condominium: not gated in พ.5, so it builds well past 10,000 m².',
+      hotel: 'Hotel: capped at 80 rooms.',
+      retail: 'Retail: capped at 10,000 m² of operating area (it would need a 16 m road).',
+    },
   },
   {
     id: 'P3', name: 'P3 · Soi 8 (8 m)', road: 'ซอยสุขุมวิท 8', roadEn: 'Sukhumvit Soi 8',
     anchor: [100.5560, 13.7387], side: 'E', frontage: 45, depth: 44, buildingType: 'office',
     story: 'About 2,000 m² on an 8 m soi. The high-rise road test fails (ROW 8 m < 10 m), so only the low-rise design is permitted and most of FAR 10 cannot be used: building law, not zoning, sets the limit.',
+    typeNotes: {
+      office: 'Office: 7 storeys of 3.00 m below the 23 m high-rise line.',
+      condo: 'Condominium: 8 storeys of 2.60 m below the 23 m high-rise line.',
+      hotel: 'Hotel: 8 storeys of 2.60 m rooms over a 3.50 m lobby.',
+      retail: 'Retail: 6 storeys of 3.50 m; parking at 1 space per 20 m² takes most of the floor area.',
+    },
   },
   {
     id: 'P4', name: 'P4 · Soi 23 at 12.0 m', road: 'สุขุมวิท 23 (ซอยประสานมิตร)', roadEn: 'Sukhumvit Soi 23 (Prasanmit)',
     anchor: [100.56368, 13.7432], side: 'W', frontage: 40, depth: 50, buildingType: 'office',
-    story: 'About 2,000 m² on Soi 23, whose register ROW is exactly 12.0 m, more than 500 m from any station. The พ.5 office gate (ROW ≥ 12 m) passes only just: a width within 0.5 m of a threshold must be confirmed with the district office before relying on it. Try 11.9 m in the edge list.',
+    story: 'About 2,000 m² on Soi 23, whose register ROW is exactly 12.0 m, more than 500 m from any station. A width within 0.5 m of a threshold must be confirmed with the district office before relying on it. Try 11.9 m in the edge list.',
+    typeNotes: {
+      office: 'Office: the พ.5 gate (ROW ≥ 12 m) passes only just, with a warning.',
+      condo: 'Condominium: not gated in พ.5.',
+      hotel: 'Hotel: the 80-room gate (ROW ≥ 12 m) passes only just, with a warning.',
+      retail: 'Retail: needs ROW ≥ 16 m, so it is capped at 10,000 m² of operating area.',
+    },
   },
 ];
 
@@ -128,7 +152,7 @@ for (const s of SPECS) {
       : { i, type: 'neighbour' },
   );
   presets.push({
-    id: s.id, name: s.name, buildingType: s.buildingType, story: s.story, plot: ringLL, edges,
+    id: s.id, name: s.name, buildingType: s.buildingType, story: s.story, typeNotes: s.typeNotes, plot: ringLL, edges,
     camera: { center: centroid, zoom: 17.2, bearing: -20, pitch: 58 },
     provenance: {
       plot: `Hypothetical ${s.frontage} × ${s.depth} m rectangle (${area.toLocaleString('en-US')} m²) fronting ${s.roadEn}; front edge on the register centreline offset by half the ROW.`,
@@ -149,6 +173,7 @@ export interface Preset {
   name: string;
   buildingType: BuildingType;
   story: string;
+  typeNotes: Record<BuildingType, string>;
   plot: LngLat[];
   edges: EdgeInput[];
   camera: { center: LngLat; zoom: number; bearing: number; pitch: number };

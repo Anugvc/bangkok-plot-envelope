@@ -1,7 +1,7 @@
 // Zoning layer (research 04 R0–R14) and the พ.5 use gate (#31, ข้อ 22 (๘)) with the road
 // (ข้อ 36, R11) and station (ข้อ 37, R12, #12) tests.
 import type { FeatureCollection, Feature, Polygon, MultiPolygon, Point } from 'geojson';
-import type { Check, Toggles, ZoneInfo } from './types';
+import type { BuildingType, Check, Toggles, ZoneInfo } from './types';
 import { toXY, type XY } from './crs';
 import * as g from './geom';
 import { frontages, type Site } from './site';
@@ -176,39 +176,48 @@ export function roadTest(site: Site, X: number, F: number, D: number): { pass: b
 
 export interface UseGate {
   applies: boolean; // a conditional use above its threshold is possible here
-  threshold: number; // m² of operating area (office) or floor area (condo)
+  threshold: number; // the cap when the gate fails: m² of operating area, m² of floor area (condo outside พ.5) or rooms
+  measure: 'operating' | 'floor' | 'rooms';
   pass: boolean; // the conditional use may exceed the threshold
   check: Check;
   station: GateResult;
   stationNear: boolean; // within 10 m of the 500 m line (#12)
 }
 
-const SRC_P5 = 'Bangkok Plan 2013 ข้อ 22 ¶2 (๑๐): office > 10,000 m² operating area needs ROW ≥ 12 m (ข้อ 36(๒)) or a station within 500 m of the platform line (ข้อ 37)';
+/** พ.5 conditional uses, Bangkok Plan 2013 ข้อ 22 ¶2 (register Z5–Z7): road class (ข้อ 36) or the 500 m station line (ข้อ 37). */
+const P5_GATES: Record<'office' | 'hotel' | 'retail', { item: string; what: string; threshold: number; measure: 'operating' | 'rooms'; X: number; D: number }> = {
+  office: { item: '(๑๐)', what: 'office', threshold: 10_000, measure: 'operating', X: 12, D: 200 },
+  hotel: { item: '(๘)', what: 'hotel', threshold: 80, measure: 'rooms', X: 12, D: 200 },
+  retail: { item: '(๙)', what: 'commerce (retail)', threshold: 10_000, measure: 'operating', X: 16, D: 300 },
+};
+const amount = (g: { threshold: number; measure: string }) => g.measure === 'rooms' ? `${g.threshold} rooms` : `${g.threshold.toLocaleString('en-US')} m² of operating area`;
 
 /** The use gate for this zone and building type (#31; R10 for condos outside พ.5). */
-export function useGate(site: Site, zone: ZoneInfo, buildingType: 'office' | 'condo', transit: FeatureCollection, t: Toggles): UseGate {
+export function useGate(site: Site, zone: ZoneInfo, buildingType: BuildingType, transit: FeatureCollection, t: Toggles): UseGate {
   const idx = stationIndex(transit, t.countUnderConstructionStations);
   const st = stationTest(site, idx);
   const nearTxt = st.near ? ', within 10 m of the line' : '';
   const stNote = st.result === 'PASS' ? `inside the 500 m station line${nearTxt}` : st.result === 'UNCERTAIN' ? 'straddles the 500 m line or a point-only station (uncertain)' : `${st.distance.toFixed(0)} m beyond the 500 m station line${nearTxt}`;
-  if (zone.code === 'พ.5' && buildingType === 'office') {
-    const r = roadTest(site, 12, 12, 200);
+  if (zone.code === 'พ.5' && buildingType !== 'condo') {
+    const gs = P5_GATES[buildingType];
+    const r = roadTest(site, gs.X, gs.X, gs.D);
     const pass = r.pass || st.result === 'PASS';
-    const nearRow = r.best && Math.abs(r.best.row - 12) <= 0.5;
+    const nearRow = r.best && Math.abs(r.best.row - gs.X) <= 0.5;
     const nearSt = !r.pass && st.near; // the gate rests on a station line drawn to ±10 m
+    const cap = amount(gs);
     return {
-      applies: true, threshold: 10_000, pass, station: st.result, stationNear: st.near,
+      applies: true, threshold: gs.threshold, measure: gs.measure, pass, station: st.result, stationNear: st.near,
       check: {
-        id: 'use-gate', label: 'พ.5 office gate: operating area above 10,000 m²',
+        id: 'use-gate', label: `พ.5 ${gs.what} gate: above ${cap}`,
         status: pass ? ((nearRow && !(st.result === 'PASS')) || nearSt ? 'WARN' : 'PASS') : 'WARN',
         value: pass ? (r.pass ? r.reason : `station: ${stNote}`) : `road: ${r.reason}; station: ${stNote}`,
-        limit: 'ROW ≥ 12 m or station ≤ 500 m',
-        source: SRC_P5,
+        limit: `ROW ≥ ${gs.X} m or station ≤ 500 m`,
+        source: `Bangkok Plan 2013 ข้อ 22 ¶2 ${gs.item}: ${gs.what} above ${cap} needs a public road of ROW ≥ ${gs.X} m (ข้อ 36(${gs.X === 12 ? '๒' : '๓'})) or a station within 500 m of the platform line (ข้อ 37)`,
         note: pass
           ? nearSt ? 'The plot is within 10 m of the 500 m station line, and platform outlines are drawn to about ±10 m: confirm the distance by survey before relying on it.'
-            : nearRow ? 'The ROW is within 0.5 m of the 12 m threshold: confirm it with the district office before relying on it.' : undefined
-          : nearSt ? 'Office operating area is capped at 10,000 m² here, but the plot is within 10 m outside the 500 m station line (platform outlines are drawn to about ±10 m): a survey may lift the cap.'
-          : 'Office operating area is capped at 10,000 m² here. A road of ROW ≥ 12 m with ≥ 12 m frontage, or a plot inside the 500 m station line, would lift the cap; a condominium is not gated in พ.5.',
+            : nearRow ? `The ROW is within 0.5 m of the ${gs.X} m threshold: confirm it with the district office before relying on it.` : undefined
+          : nearSt ? `The ${gs.what} is capped at ${cap} here, but the plot is within 10 m outside the 500 m station line (platform outlines are drawn to about ±10 m): a survey may lift the cap.`
+          : `The ${gs.what} is capped at ${cap} here. A road of ROW ≥ ${gs.X} m with ≥ ${gs.X} m frontage, or a plot inside the 500 m station line, would lift the cap; a condominium is not gated in พ.5.`,
       },
     };
   }
@@ -219,7 +228,7 @@ export function useGate(site: Site, zone: ZoneInfo, buildingType: 'office' | 'co
     const pass5 = r16.pass || pass10;
     const threshold = pass10 ? Infinity : pass5 ? 10_000 : 5_000;
     return {
-      applies: threshold < Infinity, threshold, pass: pass10, station: st.result, stationNear: st.near,
+      applies: threshold < Infinity, threshold, measure: 'floor', pass: pass10, station: st.result, stationNear: st.near,
       check: {
         id: 'use-gate', label: `${zone.code} condominium gate (R10)`, status: pass10 ? 'PASS' : 'WARN',
         value: pass10 ? 'no cap' : `capped at ${threshold.toLocaleString('en-US')} m²`, limit: '≤ 5,000 free; 5,000–10,000 ROW 16 m or station; > 10,000 ROW 30 m or station',
@@ -228,7 +237,7 @@ export function useGate(site: Site, zone: ZoneInfo, buildingType: 'office' | 'co
     };
   }
   return {
-    applies: false, threshold: Infinity, pass: true, station: st.result, stationNear: st.near,
+    applies: false, threshold: Infinity, measure: 'floor', pass: true, station: st.result, stationNear: st.near,
     check: {
       id: 'use-gate', label: zone.code === 'พ.5' ? 'พ.5 use gate (condominiums are not gated)' : `${zone.code} use gates`,
       status: zone.code === 'พ.5' ? 'PASS' : 'INFO', value: zone.code === 'พ.5' ? 'not gated' : 'not modelled outside พ.5',

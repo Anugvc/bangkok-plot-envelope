@@ -31,7 +31,7 @@ export function Credits() {
           </section>
           <section>
             <h3 className="font-semibold">Rules</h3>
-            <p>Bangkok Comprehensive Plan 2013 (Royal Gazette) as amended; Building Control Act B.E. 2522 and its ministerial regulations. Each check cites its clause. Draft plans are not modelled.</p>
+            <p>Bangkok Comprehensive Plan 2013 (Royal Gazette) as amended in 2026; Building Control Act B.E. 2522 and its ministerial regulations (MR7, MR33, MR55 and the 2023 regulation on hotel buildings); the BMA building-control ordinance 2001; the EIA notification of 2023 as amended in 2025. Checked to 13 Dec 2026. Each check cites its clause. Draft plans are not modelled.</p>
           </section>
           <section>
             <h3 className="font-semibold">Software</h3>

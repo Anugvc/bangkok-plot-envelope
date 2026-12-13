@@ -13,6 +13,6 @@ The files in `public/data/` are derived extracts made by `scripts/build-data.mjs
 
 **Basemap:** [OpenFreeMap](https://openfreemap.org) tiles (no key; not bundled), © [OpenMapTiles](https://www.openmaptiles.org/), data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
-**Rules:** the Bangkok Comprehensive Plan 2013 (Royal Gazette) as amended, the Building Control Act B.E. 2522 and its ministerial regulations, as summarised in `research/04` and `research/05`. Thai clause numbers are cited on every check in the app.
+**Rules:** the Bangkok Comprehensive Plan 2013 (Royal Gazette) as amended in 2026, the Building Control Act B.E. 2522 and its ministerial regulations (including the 2023 regulation on hotel buildings), the BMA building-control ordinance 2001, and the EIA notification of 2023 as amended in 2025, as summarised in `research/04` and `research/05` (corrections of 13 Dec 2026 noted there). Thai clause numbers are cited on every check in the app.
 
 **Software:** MapLibre GL JS (BSD-3-Clause), Terra Draw (MIT), JSTS (EPL-2.0/EDL-1.0), Proj4js (MIT), React (MIT), Zustand (MIT), Zod (MIT), Tailwind CSS (MIT), shadcn/ui and Radix UI (MIT), Lucide (ISC).

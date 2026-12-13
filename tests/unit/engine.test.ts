@@ -7,7 +7,7 @@ import { DEFAULT_BONUSES, DEFAULT_TOGGLES, YIELD } from '@/engine/defaults';
 import { toLL, toXY, type XY } from '@/engine/crs';
 import { buildSite, insetDistance, splays, wideningStrip } from '@/engine/site';
 import { lowRiseStoreys, makePlates, sectionOf, storeyZ } from '@/engine/envelope';
-import { category } from '@/engine/designs';
+import { category, hotelSpaces } from '@/engine/designs';
 import { stationIndex, stationTest } from '@/engine/zoning';
 import * as g from '@/engine/geom';
 import type { BuildingType, EdgeInput, LngLat, SiteInput, Toggles } from '@/engine/types';
@@ -100,6 +100,98 @@ describe('EIA (MoNRE 2566 annex 4, as amended 2568)', () => {
   it('item 31: a condominium of ≥ 80 units or ≥ 4,000 m² needs an EIA', () => {
     expect(eia('condo', 'D1').value).toBe('required');
     expect(eia('condo', 'D1').limit).toBe('≥ 80 units or ≥ 4,000 m²');
+  });
+});
+
+describe('hotel and retail (plan 08 H2; register ST2–ST3, Z6–Z7, OS5, PK7–PK8, EIA3–EIA4)', () => {
+  it('storeys: hotel rooms 2.60 m over a 3.50 m lobby; retail 3.50 m throughout', () => {
+    expect(sectionOf('hotel', 'LR')).toEqual({ h1: 3.5, h: 2.6 });
+    expect(sectionOf('retail', 'LR')).toEqual({ h1: 3.5, h: 3.5 });
+    expect(sectionOf('hotel', 'HR')).toEqual({ h1: 4.5, h: 2.6 });
+    expect(sectionOf('retail', 'HR')).toEqual({ h1: 4.5, h: 3.5 });
+    expect(lowRiseStoreys(sectionOf('hotel', 'LR'))).toBe(8); // deck 3.50 + 7 × 2.60 = 21.70
+    expect(lowRiseStoreys(sectionOf('retail', 'LR'))).toBe(6); // deck 3.50 + 5 × 3.50 = 21.00
+    expect(storeyZ(sectionOf('retail', 'LR'), 5).z1).toBeCloseTo(21, 9);
+  });
+  it('hotel parking (BMA 2544 ข้อ 84(2)): 10 for the first 30 rooms, 1 per 5 to 100, then 1 per 10; fractions round up', () => {
+    expect([0, 1, 30, 31, 35, 36, 100, 101, 110, 111].map(hotelSpaces)).toEqual([0, 10, 10, 11, 11, 12, 24, 25, 25, 26]);
+  });
+  it('hotel gate (ข้อ 22 ¶2 (๘)): P2 (11 m road, beyond 500 m) is capped at 80 rooms; P1 (30 m road) is not', () => {
+    const p2 = evaluate(presetInput('P2', 'hotel'), data);
+    for (const d of p2.designs) expect(d.totals.units).toBeLessThanOrEqual(80);
+    expect(p2.designs[0].totals.units).toBe(80); // "เกิน 80 ห้อง" is prohibited, so 80 is allowed
+    const p1 = evaluate(presetInput('P1', 'hotel'), data);
+    expect(p1.designs[1].totals.units).toBeGreaterThan(80);
+    expect(p1.designs[1].checks.find((c) => c.id === 'use-gate')?.status).toBe('PASS');
+  });
+  it('hotel gate needs ROW 12 m: 11.99 m caps P4 at 80 rooms, 12.00 m lifts the cap', () => {
+    const at = (w: number) => evaluate(presetInput('P4', 'hotel', (i) => { i.edges[0].road!.rowNow = w; }), data).designs[1].totals.units;
+    expect(at(11.99)).toBeLessThanOrEqual(80);
+    expect(at(12)).toBeGreaterThan(80);
+  });
+  it('retail gate (ข้อ 22 ¶2 (๙)) needs ROW 16 m: P4 at 12 m is capped at 10,000 m² of operating area, at 16 m it is not', () => {
+    const at = (w: number) => evaluate(presetInput('P4', 'retail', (i) => { i.edges[0].road!.rowNow = w; }), data).designs[1];
+    expect(at(12).totals.operatingArea).toBeLessThanOrEqual(10_000);
+    expect(at(15.99).totals.operatingArea).toBeLessThanOrEqual(10_000);
+    expect(at(12).checks.find((c) => c.id === 'use-gate')?.status).not.toBe('PASS');
+    expect(at(16).totals.operatingArea).toBeGreaterThan(10_000);
+  });
+  it('retail parking is 1 per 20 m² of retail floor area (or 1 per 120 m², the larger), and the low-rise sells on L1', () => {
+    const d1 = evaluate(presetInput('P1', 'retail'), data).designs[0];
+    const floors = d1.masses[0].floors;
+    expect(floors[0].use).toBe('retail');
+    const retail = floors.filter((f) => f.use === 'retail').reduce((s, f) => s + f.area, 0);
+    expect(d1.totals.parkingRequired).toBe(Math.max(Math.ceil(retail / 20), Math.ceil(d1.totals.useGfa / 120)));
+    expect(d1.checks.find((c) => c.id === 'parking')?.status).toBe('PASS');
+  });
+  it('retail high-rise is one large-format block: no tower, every storey above the podium is the podium plate (or less under the plane)', () => {
+    const d2 = evaluate(presetInput('P1', 'retail'), data).designs[1];
+    const floors = d2.masses[0].floors.filter((f) => f.level > 0);
+    const pod = floors[0].area;
+    expect(floors[0].use).toBe('retail');
+    for (const f of floors.slice(3)) { expect(f.use).toBe('retail'); expect(f.area).toBeLessThanOrEqual(pod + 0.5); }
+    expect(floors[3].area).toBeGreaterThan(1_200); // larger than any tower plate
+  });
+  it('hotel open space: 10% (non-residential); a WARN names the 30%-of-land reading when the design falls short of it', () => {
+    const d1 = evaluate(presetInput('P1', 'hotel'), data).designs[0];
+    const os = d1.checks.find((c) => c.id === 'openspace')!;
+    expect(os.limit).toMatch(/non-residential|OSR/);
+    expect(d1.totals.openSpace >= 0.3 * evaluate(presetInput('P1', 'hotel'), data).siteArea ? os.status === 'PASS' : os.status === 'WARN').toBe(true);
+    // A full-coverage hotel on P3 (no high-rise; low-rise) keeps 10% of the land and gets the WARN if below 30%.
+    const p3 = evaluate(presetInput('P3', 'hotel'), data);
+    const c3 = p3.designs[0].checks.find((c) => c.id === 'openspace')!;
+    if (p3.designs[0].totals.openSpace < 0.3 * p3.siteArea) expect(c3.status).toBe('WARN');
+  });
+  it('EIA: a hotel of ≥ 80 rooms (item 30); retail and offices only when high-rise or extra-large (items 27.2, 27.3)', () => {
+    const eia = (id: string, bt: BuildingType, d: 0 | 1) => evaluate(presetInput(id, bt), data).designs[d].checks.find((k) => k.id === 'eia')!;
+    expect(eia('P2', 'hotel', 0).value).toBe('required'); // exactly 80 rooms
+    expect(eia('P1', 'retail', 0).value).toMatch(/^not required/);
+    expect(eia('P1', 'retail', 1).value).toMatch(/^required/);
+    expect(eia('P1', 'retail', 1).label).toMatch(/27\.2/);
+  });
+  it('the preset type notes say what the engine computes', () => {
+    const ev = (id: string, bt: BuildingType) => evaluate(presetInput(id, bt), data);
+    const chk = (id: string, bt: BuildingType, d: 0 | 1, k: string) => ev(id, bt).designs[d].checks.find((c) => c.id === k)!;
+    expect(chk('P1', 'retail', 1, 'far').note).toMatch(/basement/); // parking fills the basements before FAR 10
+    expect(chk('P1', 'office', 1, 'far').binding).toBe(true);
+    expect(chk('P1', 'hotel', 1, 'use-gate').status).toBe('PASS');
+    expect(ev('P1', 'condo').designs[1].totals.openSpaceRequired).toBeGreaterThanOrEqual(0.3 * ev('P1', 'condo').siteArea - 0.01);
+    expect(chk('P4', 'office', 1, 'use-gate').status).toBe('WARN');
+    expect(chk('P4', 'hotel', 1, 'use-gate').status).toBe('WARN');
+    expect(ev('P3', 'hotel').designs[0].masses[0].floors).toHaveLength(8);
+    expect(ev('P3', 'retail').designs[0].masses[0].floors).toHaveLength(6);
+    expect(ev('P3', 'office').designs[0].masses[0].floors).toHaveLength(7);
+  });
+  it('every type evaluates on every preset without throwing, and the floors add up to the GFA', () => {
+    for (const id of ['P1', 'P2', 'P3', 'P4']) for (const bt of ['office', 'condo', 'hotel', 'retail'] as const) {
+      const ev = evaluate(presetInput(id, bt), data);
+      expect(ev.ok).toBe(true);
+      for (const d of ev.designs) {
+        if (d.status === 'NOT_PERMITTED') continue;
+        const sum = d.masses.flatMap((m) => m.floors).reduce((s, f) => s + f.area, 0);
+        expect(Math.abs(sum - d.totals.gfa)).toBeLessThan(1);
+      }
+    }
   });
 });
 

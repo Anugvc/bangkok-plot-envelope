@@ -7,7 +7,7 @@ export interface RoadInfo {
   listedL2: boolean; continuityConfirmed: boolean; source: 'register' | 'osm-estimate' | 'user';
 }
 export interface EdgeInput { i: number; type: EdgeType; road?: RoadInfo; waterway?: { width: number; listedL3: boolean }; }
-export type BuildingType = 'office' | 'condo';
+export type BuildingType = 'office' | 'condo' | 'hotel' | 'retail';
 export interface Toggles {
   gatePerBuilding: boolean; countUnderConstructionStations: boolean; excludeParkingFromFAR: boolean;
   excludeParkingFromOperatingArea: boolean; strictInsetOnRoadEdges: boolean; corner46Mode: boolean;
@@ -23,7 +23,7 @@ export type Status = 'PASS' | 'FAIL' | 'WARN' | 'INFO' | 'NA';
 export interface Check { id: string; label: string; status: Status; value?: string; limit?: string; source: string; binding?: boolean; note?: string; }
 export interface Plate { z0: number; z1: number; rings: LngLat[][]; }
 export interface Envelope { kind: 'lowRise' | 'highRise'; permitted: boolean; plates: Plate[]; maxHeight: number; bindingRules: string[]; }
-export type Use = 'parking' | 'lobby' | 'office' | 'residential' | 'amenity';
+export type Use = 'parking' | 'lobby' | 'office' | 'residential' | 'hotel' | 'retail' | 'amenity';
 export interface Floor { level: number; z0: number; z1: number; use: Use; rings: LngLat[][]; area: number; }
 export interface Mass { id: string; floors: Floor[]; deckHeight: number; topHeight: number; area: number; category: 'small' | 'L' | 'HR' | 'XL' | 'HR+XL'; }
 export interface Design {

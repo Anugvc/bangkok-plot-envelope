@@ -57,7 +57,7 @@ All in พ.5 at Nana–Asok (subzones พ.5-3/พ.5-4). ROW values are BMA regis
 | 1 | Zone and area | พ.5 (main business district) at Nana–Asok, subzones พ.5-3/พ.5-4 | **CONFIRMED** |
 | 2 | Plots outside พ.5 | Evaluate with Gazette numbers under the banner "not checked to the same depth". Refuse draft zone codes, ส. (government), and military or white areas, with the reason | **CONFIRMED** |
 | 3 | Design options | Two per plot: low-rise and high-rise | **CONFIRMED** |
-| 4 | Building types | Office (default) and condominium. Hotels and retail are out of scope | PROPOSED |
+| 4 | Building types | Office (default), condominium, hotel and retail. *Changed 13 Dec 2026 (plan 08 §1): hotels and retail added*. `totals.units` = dwelling units (condominium) or rooms (hotel). Retail D2 is one large-format block, not a tower | DECIDED |
 | 5 | Presets | P1–P3 for M1; P4 later | PROPOSED |
 | 6 | Milestones | First release 22:00 Sun; freeze Mon 13:00; submit Mon ~20:00 | **CONFIRMED** (22:00) |
 | 7 | M1 scope | The §8 "M1 in" list; everything else in M2 | PROPOSED |
@@ -153,7 +153,7 @@ export interface RoadInfo {
   listedL2: boolean; continuityConfirmed: boolean; source: 'register' | 'osm-estimate' | 'user';
 }
 export interface EdgeInput { i: number; type: EdgeType; road?: RoadInfo; waterway?: { width: number; listedL3: boolean }; }
-export type BuildingType = 'office' | 'condo';
+export type BuildingType = 'office' | 'condo' | 'hotel' | 'retail';
 export interface Toggles {
   gatePerBuilding: boolean; countUnderConstructionStations: boolean; excludeParkingFromFAR: boolean;
   excludeParkingFromOperatingArea: boolean; strictInsetOnRoadEdges: boolean; corner46Mode: boolean;
@@ -169,7 +169,7 @@ export type Status = 'PASS' | 'FAIL' | 'WARN' | 'INFO' | 'NA';
 export interface Check { id: string; label: string; status: Status; value?: string; limit?: string; source: string; binding?: boolean; note?: string; }
 export interface Plate { z0: number; z1: number; rings: LngLat[][]; }
 export interface Envelope { kind: 'lowRise' | 'highRise'; permitted: boolean; plates: Plate[]; maxHeight: number; bindingRules: string[]; }
-export type Use = 'parking' | 'lobby' | 'office' | 'residential' | 'amenity';
+export type Use = 'parking' | 'lobby' | 'office' | 'residential' | 'hotel' | 'retail' | 'amenity';
 export interface Floor { level: number; z0: number; z1: number; use: Use; rings: LngLat[][]; area: number; }
 export interface Mass { id: string; floors: Floor[]; deckHeight: number; topHeight: number; area: number; category: 'small' | 'L' | 'HR' | 'XL' | 'HR+XL'; }
 export interface Design {

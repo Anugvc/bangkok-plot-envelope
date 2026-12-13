@@ -1,5 +1,5 @@
 // evaluate(): the engine entry point (06 §3, §4). Pure: no DOM, no React.
-import type { Bonuses, Check, EngineData, EvalOutput, PlotIssue, SiteInput } from './types';
+import type { Bonuses, Check, EngineData, EvalOutput, PlotIssue, SiteInput, BuildingType } from './types';
 import { toLL } from './crs';
 import * as g from './geom';
 import { buildSite, frontages, ringsLL, roadOf, wideningOf, wideningStrip, type Site } from './site';
@@ -23,7 +23,7 @@ function empty(issue: PlotIssue, t0: number): EvalOutput {
  * - rainwater retention V m³: none below land/50 m³, else 5% per land/50 m³ (linear: an interpretation);
  * - affordable housing (condominiums only): bonus floor area 4 × the qualifying area.
  */
-export function bonusOf(b: Bonuses, land: number, far: number, type: 'office' | 'condo'): number {
+export function bonusOf(b: Bonuses, land: number, far: number, type: BuildingType): number {
   let s = 0;
   if (b.greenLevel) s += [0, 0.05, 0.1, 0.15, 0.2][b.greenLevel];
   if (b.retentionM3) {
@@ -105,11 +105,11 @@ const ASSUMPTIONS = [
   'Setbacks are Euclidean distance zones from every edge at every level; façades have windows, so 3 m from neighbours (#15).',
   'The 2:1 plane is measured from the far side of the nearest marked public road (strict reading; corner modes not applied) (#14).',
   'Floor area counts every floor, parking and basements included; the uncovered roof deck and stair housing are excluded (#9).',
-  'Storeys use the legal minimum floor-to-floor height (MR55 ข้อ 22): office 3.00 m, residential 2.60 m; real designs usually build taller storeys. The ground storey is assumed 3.30 m (low-rise) or 4.50 m (high-rise). Low-rise keeps the roof deck below 23 m: office 7 storeys (21.30 m), condominium 8 (21.50 m). High-rise podium of 3 storeys (#18, D10).',
-  'Parking: 28 m² of floor area per space; office 1 per 60 m², large buildings 1 per 120 m², the larger applies; extra parking goes to basements (#17).',
-  'Condominium: 75% efficiency, 35 m² average unit; office: 80% net (#18).',
+  'Storeys use the legal minimum floor-to-floor height (MR55 ข้อ 22): office 3.00 m, residential and hotel rooms 2.60 m, retail sales floors 3.50 m; real designs usually build taller storeys. The ground storey is assumed 3.30 m (low-rise) or 4.50 m (high-rise), at least 3.50 m for a hotel lobby or retail. Low-rise keeps the roof deck below 23 m: office 7 storeys (21.30 m), condominium 8 (21.50 m), hotel 8 (21.70 m), retail 6 (21.00 m). High-rise podium of 3 storeys (#18, D10).',
+  'Parking: 28 m² of floor area per space; office 1 per 60 m², department store 1 per 20 m², hotel by rooms (BMA 2544 ข้อ 84(2)), large buildings 1 per 120 m², the larger applies; extra parking goes to basements (#17). The hotel programme is rooms, lobby and back-of-house: function rooms, restaurants and shops would add parking (MR7, as amended by MR64).',
+  'Yields (assumptions): condominium 75% efficiency, 35 m² average unit; hotel 65% of the room floors as rooms of 32 m² including the bathroom; office 80% net; retail 70% net. Retail above the podium is one large-format block, not a tower (#18).',
   'Permeable area = open space outside the fire band, less 25% (low-rise) or 15% (high-rise) assumed paving (#16).',
-  'The พ.5 office gate is tested on the whole plot: road class 12 (ข้อ 36) or the 500 m line from platform outlines (ข้อ 37); stations in service only (#11, #12).',
+  'The พ.5 gates (office and retail by operating area, parking included; hotel by rooms) are tested on the whole plot: road class 12, or 16 for retail (ข้อ 36), or the 500 m line from platform outlines (ข้อ 37); stations in service only (#11, #12).',
   'Existing buildings on the plot are assumed demolished.',
 ];
 

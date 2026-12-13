@@ -5,11 +5,14 @@ import { farLines, ringsLL, staticInset, type Category, type Site } from './site
 
 /**
  * Storey sections (D10, decided 13 Dec 2026): typical storeys use the legal minimum floor-to-floor height of
- * the main use, MR55 ข้อ 22 (measured floor to floor): office 3.00 m (row 2), residential rooms 2.60 m (row 1).
- * Parking floors in the stack share the typical height. The ground storey (lobby, drop-off, car-park entry) is a
- * design assumption, 3.30 m low-rise and 4.50 m high-rise, never below the use's own minimum.
+ * the main use, MR55 ข้อ 22 (measured floor to floor): office 3.00 m (row 2), residential rooms and hotel rooms
+ * 2.60 m (row 1; Hotel-building MR 2566 ข้อ 15), sales rooms 3.50 m (row 3). Parking floors in the stack share
+ * the typical height. The ground storey (lobby, drop-off, car-park entry) is a design assumption, 3.30 m low-rise
+ * and 4.50 m high-rise, never below the use's own minimum: a hotel lobby and function space is not listed in
+ * ข้อ 22, so it takes the 3.50 m of "อื่น ๆ ที่คล้ายกัน" (register ST3a, conservative); retail sells on L1.
  */
-export const USE_MIN_H: Record<BuildingType, number> = { office: 3.0, condo: 2.6 };
+export const USE_MIN_H: Record<BuildingType, number> = { office: 3.0, condo: 2.6, hotel: 2.6, retail: 3.5 };
+export const GROUND_MIN_H: Record<BuildingType, number> = { office: 3.0, condo: 2.6, hotel: 3.5, retail: 3.5 };
 export const SECTION = {
   h1LR: 3.3,
   h1HR: 4.5,
@@ -22,7 +25,7 @@ export interface Section { h1: number; h: number }
 
 export const sectionOf = (type: BuildingType, cat: Category): Section => {
   const h = USE_MIN_H[type];
-  return { h1: Math.max(cat === 'LR' ? SECTION.h1LR : SECTION.h1HR, h), h };
+  return { h1: Math.max(cat === 'LR' ? SECTION.h1LR : SECTION.h1HR, GROUND_MIN_H[type], h), h };
 };
 
 /** Low-rise: the most storeys n with h1 + (n − 1)·h < 23.00 m, so the deck stays below high-rise. */

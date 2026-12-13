@@ -71,7 +71,8 @@ function DesignCard({ d, ev }: { d: Design; ev: EvalOutput }) {
   const storeys = Math.max(0, ...d.masses.map((x) => x.floors.length));
   const env = ev.envelopes.find((e) => e.kind === (d.id === 'D1' ? 'lowRise' : 'highRise'));
   const blocked = d.status === 'NOT_PERMITTED';
-  const isCondo = useStore((s) => s.buildingType) === 'condo';
+  const bt = useStore((s) => s.buildingType);
+  const counted = bt === 'condo' || bt === 'hotel';
   return (
     <div className="space-y-3" data-testid={`design-${d.id}`}>
       <div className="flex items-center justify-between">
@@ -86,7 +87,7 @@ function DesignCard({ d, ev }: { d: Design; ev: EvalOutput }) {
         <div className="grid grid-cols-3 gap-1.5">
           <Metric label="GFA" value={m2(t.gfa)} sub={`FAR ${ratio(t.far)}`} />
           <Metric label="Height" value={m(top)} sub={`deck ${m(deck)} · ${storeys} storeys`} />
-          <Metric label={isCondo ? 'Units' : 'Net area'} value={isCondo ? num(t.units) : m2(t.useGfa)} sub={isCondo ? `net ${m2(t.useGfa)}` : `operating ${m2(t.operatingArea)}`} />
+          <Metric label={bt === 'condo' ? 'Units' : bt === 'hotel' ? 'Rooms' : 'Net area'} value={counted ? num(t.units) : m2(t.useGfa)} sub={counted ? `${bt === 'hotel' ? 'on' : 'net'} ${m2(t.useGfa)}${bt === 'hotel' ? ' of floors' : ''}` : `operating ${m2(t.operatingArea)}`} />
           <Metric label="Open space" value={m2(t.openSpace)} sub={`need ${m2(t.openSpaceRequired)}`} />
           <Metric label="Permeable" value={m2(t.permeable)} sub={`need ${m2(t.permeableRequired)}`} />
           <Metric label="Parking" value={`${num(t.parkingRequired)} spaces`} sub={`${m2(t.parkingGfa)} GFA`} />

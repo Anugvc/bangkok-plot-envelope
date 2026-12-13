@@ -11,6 +11,8 @@ export const USE_COLOURS: Record<Use, string> = {
   lobby: '#f59e0b',
   office: '#3b82f6',
   residential: '#10b981',
+  hotel: '#8b5cf6',
+  retail: '#e11d48',
   amenity: '#ec4899',
 };
 

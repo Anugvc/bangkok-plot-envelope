@@ -16,8 +16,15 @@ export const DEFAULT_TOGGLES: Toggles = {
 
 export const DEFAULT_BONUSES: Bonuses = {};
 
-/** #18: yields per building type. */
+/**
+ * #18: yields per building type (assumptions, not law). `avgUnitNet` is the average dwelling unit (condominium)
+ * or room including its bathroom (hotel; the legal minimum is 8 m² for two guests excluding the bathroom,
+ * Hotel-building MR 2566 ข้อ 14). `efficiency` is net over gross: units or rooms (condominium, hotel), net
+ * lettable area (office, retail).
+ */
 export const YIELD: Record<BuildingType, { efficiency: number; avgUnitNet: number }> = {
   office: { efficiency: 0.8, avgUnitNet: 35 },
   condo: { efficiency: 0.75, avgUnitNet: 35 },
+  hotel: { efficiency: 0.65, avgUnitNet: 32 },
+  retail: { efficiency: 0.7, avgUnitNet: 35 },
 };

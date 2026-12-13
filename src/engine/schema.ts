@@ -46,7 +46,7 @@ export const siteInput = z
   .object({
     plot: z.array(lngLat).min(3),
     edges: z.array(edgeInput),
-    buildingType: z.enum(['office', 'condo']),
+    buildingType: z.enum(['office', 'condo', 'hotel', 'retail']),
     avgUnitNet: z.number().positive(),
     efficiency: z.number().gt(0).lte(1),
     toggles,

@@ -53,6 +53,20 @@ test('P2: switching office to condominium changes the result (พ.5 use gate)', 
   await expect.poll(text).not.toBe(office);
 });
 
+test('P2: hotel and retail are selectable and each shows its own gate and metric', async ({ page }) => {
+  await open(page, 'P2');
+  test.skip(await isStub(page), 'needs the real engine');
+  await page.getByTestId('building-type').click();
+  await page.getByRole('option', { name: /Hotel/ }).click();
+  await expect(page.getByTestId('design-D1')).toContainText('Rooms');
+  await expect(page.getByTestId('checks-D1')).toContainText('80 rooms');
+  await page.getByTestId('building-type').click();
+  await page.getByRole('option', { name: /Retail/ }).click();
+  await expect(page.getByTestId('design-D1')).toContainText('Net area');
+  await page.getByRole('tab', { name: /High-rise/ }).click();
+  await expect(page.getByTestId('checks-D2')).toContainText('ROW ≥ 16 m');
+});
+
 test('a self-intersecting plot is refused and marked on the map', async ({ page }) => {
   await open(page, 'P1');
   test.skip(await isStub(page), 'needs the real engine');
