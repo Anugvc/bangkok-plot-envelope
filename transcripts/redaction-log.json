@@ -1,0 +1,1388 @@
+[
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 9,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 5
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 11,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 17,
+  "rule": "work email",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 19,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 23,
+  "rule": "work email",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 23,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 24,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 27
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 26,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 27,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 30,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 34,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 36,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 40,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 41,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 42,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 48,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 4
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 50,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 14
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 56,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 57,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 6
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 59,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 60,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 61,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 62,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 68,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 4
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 69,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 73,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 85,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 86,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 105,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 106,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 127,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 128,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 132,
+  "rule": "work email",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 132,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 8
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 137,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 138,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 16
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 142,
+  "rule": "work email",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 142,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 5
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 144,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 145,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 159,
+  "rule": "work email",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 170,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 171,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 176,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 6
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 177,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 3
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 181,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 3
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 186,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 198,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 199,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 225,
+  "rule": "access key",
+  "count": 4
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 228,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 229,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 250,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 251,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 267,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 268,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 280,
+  "rule": "access key",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 387,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 388,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 538,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 539,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 557,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 558,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 571,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 572,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 584,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 585,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 608,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 609,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 655,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 656,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 696,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 697,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 755,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 756,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 836,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 837,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 975,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 976,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1119,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1120,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1268,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1269,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1429,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1430,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1606,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1607,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1629,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1630,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1645,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1646,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1658,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1659,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1678,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1679,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1710,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1711,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1725,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1726,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1737,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1738,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1766,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1767,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1832,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1833,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1848,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1849,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1859,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1860,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1873,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1874,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1898,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1899,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1912,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1913,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1928,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1929,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1945,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1946,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1962,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1963,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1981,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1982,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1998,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 1999,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 2017,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 2018,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 2036,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89.jsonl",
+  "line": 2037,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "b9c45608-b8b8-46dc-ad70-be2d9f554c9e.jsonl",
+  "line": 1,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "b9c45608-b8b8-46dc-ad70-be2d9f554c9e.jsonl",
+  "line": 17,
+  "rule": "work email",
+  "count": 2
+ },
+ {
+  "file": "b9c45608-b8b8-46dc-ad70-be2d9f554c9e.jsonl",
+  "line": 19,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "b9c45608-b8b8-46dc-ad70-be2d9f554c9e.jsonl",
+  "line": 23,
+  "rule": "work email",
+  "count": 1
+ },
+ {
+  "file": "b9c45608-b8b8-46dc-ad70-be2d9f554c9e.jsonl",
+  "line": 27,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "b9c45608-b8b8-46dc-ad70-be2d9f554c9e.jsonl",
+  "line": 35,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 46
+ },
+ {
+  "file": "b9c45608-b8b8-46dc-ad70-be2d9f554c9e.jsonl",
+  "line": 35,
+  "rule": "home-folder listing",
+  "count": 2
+ },
+ {
+  "file": "b9c45608-b8b8-46dc-ad70-be2d9f554c9e.jsonl",
+  "line": 40,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "b9c45608-b8b8-46dc-ad70-be2d9f554c9e.jsonl",
+  "line": 63,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "b9c45608-b8b8-46dc-ad70-be2d9f554c9e.jsonl",
+  "line": 77,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "b9c45608-b8b8-46dc-ad70-be2d9f554c9e.jsonl",
+  "line": 98,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "b9c45608-b8b8-46dc-ad70-be2d9f554c9e.jsonl",
+  "line": 115,
+  "rule": "work Claude account/organisation id",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-a8eb125fb03676c01.jsonl",
+  "line": 6,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-a8eb125fb03676c01.jsonl",
+  "line": 11,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-a8eb125fb03676c01.jsonl",
+  "line": 16,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-a8eb125fb03676c01.jsonl",
+  "line": 23,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 5
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-a8eb125fb03676c01.jsonl",
+  "line": 28,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-ae3a205c4474c97e8.jsonl",
+  "line": 6,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-ae3a205c4474c97e8.jsonl",
+  "line": 11,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-ae3a205c4474c97e8.jsonl",
+  "line": 16,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-ae3a205c4474c97e8.jsonl",
+  "line": 23,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 5
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-ae3a205c4474c97e8.jsonl",
+  "line": 28,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-ae4cf3f7fde781559.jsonl",
+  "line": 6,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-ae4cf3f7fde781559.jsonl",
+  "line": 11,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-ae4cf3f7fde781559.jsonl",
+  "line": 16,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-ae4cf3f7fde781559.jsonl",
+  "line": 23,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 5
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/agent-ae4cf3f7fde781559.jsonl",
+  "line": 28,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-a2ba1fe74ac82e05b.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-a2ba1fe74ac82e05b.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-a2ba1fe74ac82e05b.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-a4bb1e1243753a3f7.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-a4bb1e1243753a3f7.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-a4bb1e1243753a3f7.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-a7ff7fbeb6640c48f.jsonl",
+  "line": 6,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-a7ff7fbeb6640c48f.jsonl",
+  "line": 11,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-a7ff7fbeb6640c48f.jsonl",
+  "line": 16,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-a944e75b4661edf8c.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-a944e75b4661edf8c.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-a944e75b4661edf8c.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-aa354eeae3724faae.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-aa354eeae3724faae.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-aa354eeae3724faae.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-adcd054e67cceb1bb.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-adcd054e67cceb1bb.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-adcd054e67cceb1bb.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-adcd054e67cceb1bb.jsonl",
+  "line": 95,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 2
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-ae768c374145cee95.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-ae768c374145cee95.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_c71772f1-aea/agent-ae768c374145cee95.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-a0a12d1bdca79668c.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-a0a12d1bdca79668c.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-a0a12d1bdca79668c.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-a2a4862560bcd9e12.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-a2a4862560bcd9e12.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-a2a4862560bcd9e12.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-a4ce79881d65aa505.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-a4ce79881d65aa505.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-a4ce79881d65aa505.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-a70dc66491cac921d.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-a70dc66491cac921d.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-a70dc66491cac921d.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-aa42a2eb3e750d235.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-aa42a2eb3e750d235.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-aa42a2eb3e750d235.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-ab9a893a9f623c969.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-ab9a893a9f623c969.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-ab9a893a9f623c969.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-ae04a35359a9202d3.jsonl",
+  "line": 6,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-ae04a35359a9202d3.jsonl",
+  "line": 11,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-ae04a35359a9202d3.jsonl",
+  "line": 16,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-af034fd404de690a1.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-af034fd404de690a1.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-af034fd404de690a1.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-af79a66ce375c9d56.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-af79a66ce375c9d56.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_dc3f818b-6a8/agent-af79a66ce375c9d56.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a1d2159a7d15b5f16.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a1d2159a7d15b5f16.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a1d2159a7d15b5f16.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a55a65faca372ca14.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a55a65faca372ca14.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a55a65faca372ca14.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a58b1f715346a06ad.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a58b1f715346a06ad.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a58b1f715346a06ad.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a90c1c788cb22b27c.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a90c1c788cb22b27c.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a90c1c788cb22b27c.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a96feae0b45144731.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a96feae0b45144731.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-a96feae0b45144731.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-aacbbe4d93568ca28.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-aacbbe4d93568ca28.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-aacbbe4d93568ca28.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-ac34f5a15c34248b4.jsonl",
+  "line": 5,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-ac34f5a15c34248b4.jsonl",
+  "line": 10,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-ac34f5a15c34248b4.jsonl",
+  "line": 15,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-afbfddd8a31b50a1e.jsonl",
+  "line": 6,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 66
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-afbfddd8a31b50a1e.jsonl",
+  "line": 11,
+  "rule": "work Claude account/organisation id",
+  "count": 1
+ },
+ {
+  "file": "44e95646-20d2-4d28-8a09-867eea7e0b89/subagents/workflows/wf_58251e16-a5c/agent-afbfddd8a31b50a1e.jsonl",
+  "line": 16,
+  "rule": "employer name (incl. work account, plugin and file names)",
+  "count": 25
+ }
+]

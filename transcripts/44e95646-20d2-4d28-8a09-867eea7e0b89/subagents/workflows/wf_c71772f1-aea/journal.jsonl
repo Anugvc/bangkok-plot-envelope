@@ -1,0 +1,8 @@
+{"type":"launched"}
+{"type":"started","key":"v2:b320df4f30282b6a0f5d46c1c7f926f224f8cfcaedf67a3990e57f3b71601668","agentId":"a944e75b4661edf8c","label":"plan:engine-first","phase":"Draft"}
+{"type":"started","key":"v2:31615a3508f64e220e79641bcce005a2c30db7b66fe29b1926e3de872120594b","agentId":"aa354eeae3724faae","label":"red-team","phase":"Draft"}
+{"type":"started","key":"v2:07a3fa28a9ea46d084fdb50726c51b5b1346e842cf574d6c9ba8381b7f5241f5","agentId":"a4bb1e1243753a3f7","label":"plan:demo-first","phase":"Draft"}
+{"type":"started","key":"v2:e32275b2ae2d7674cacf3a04087683c2144680b98ff879e1d1450012a48de731","agentId":"adcd054e67cceb1bb","label":"plan:risk-first","phase":"Draft"}
+{"type":"started","key":"v2:7fda2a62804fd28dd8386bdb4747d97b0d5d913bd5228aa82336a4acea6420be","agentId":"a2ba1fe74ac82e05b","label":"judge:1","phase":"Judge"}
+{"type":"started","key":"v2:071d3422ccec7ea40183161578d91016430f236b61265f2abe47f6acab8c74e2","agentId":"ae768c374145cee95","label":"judge:2","phase":"Judge"}
+{"type":"started","key":"v2:738b8439bd0078ac0e48396c29714f568aed6ca6425e4a641027c95792137843","agentId":"a7ff7fbeb6640c48f","label":"synthesize-plan","phase":"Synthesize"}
